@@ -6,7 +6,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  createGame(): Promise<GameState>;
+  createGame(playerCount?: number): Promise<GameState>;
   getGame(id: string): Promise<GameState | undefined>;
   updateGame(id: string, game: GameState): Promise<GameState>;
   playerAction(gameId: string, playerId: string, action: PlayerAction, raiseAmount?: number): Promise<GameState>;
@@ -38,30 +38,26 @@ export class MemStorage implements IStorage {
     return user;
   }
 
-  async createGame(): Promise<GameState> {
+  async createGame(playerCount: number = 2): Promise<GameState> {
     const id = randomUUID();
+    const count = Math.min(Math.max(playerCount, 2), 9);
+    
+    const players: Player[] = [];
+    for (let i = 0; i < count; i++) {
+      players.push({
+        id: String(i + 1),
+        name: i === 0 ? 'あなた' : `AI ${i}`,
+        chips: 1000,
+        hand: [],
+        currentBet: 0,
+        folded: false,
+        isDealer: i === 0
+      });
+    }
+    
     const game: GameState = {
       id,
-      players: [
-        {
-          id: '1',
-          name: 'あなた',
-          chips: 1000,
-          hand: [],
-          currentBet: 0,
-          folded: false,
-          isDealer: true
-        },
-        {
-          id: '2',
-          name: 'AI',
-          chips: 1000,
-          hand: [],
-          currentBet: 0,
-          folded: false,
-          isDealer: false
-        }
-      ],
+      players,
       communityCards: [],
       pot: 0,
       currentBet: 0,
@@ -103,36 +99,46 @@ export class MemStorage implements IStorage {
       return game;
     }
 
-    if (playerId === '1' && !game.players.find(p => p.id === '2')?.folded && game.phase !== 'showdown') {
-      const aiPlayer = game.players.find(p => p.id === '2')!;
+    if (playerId === '1' && game.phase !== 'showdown') {
+      let aiActionsNeeded = true;
       
-      if (aiPlayer.currentBet < game.currentBet) {
-        const aiAction = this.getAIAction(game, aiPlayer);
-        this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
-
-        const activePlayersAfterAI = game.players.filter(p => !p.folded);
-        if (activePlayersAfterAI.length === 1) {
-          const winner = activePlayersAfterAI[0];
-          winner.chips += game.pot;
-          game.pot = 0;
-          game.phase = 'showdown';
-          this.games.set(gameId, game);
-          return game;
-        }
-
-        const allMatchedAfterAI = activePlayersAfterAI.every(p => p.currentBet === game.currentBet);
-        if (allMatchedAfterAI && aiAction.action !== 'raise') {
-          if (game.phase === 'river') {
-            this.resolveShowdown(game);
+      while (aiActionsNeeded) {
+        const aiPlayers = game.players.filter(p => p.id !== '1' && !p.folded);
+        const needsAction = aiPlayers.some(ai => ai.currentBet < game.currentBet);
+        
+        if (!needsAction) {
+          const allMatched = activePlayers.filter(p => !p.folded).every(p => p.currentBet === game.currentBet);
+          if (allMatched) {
+            if (game.phase === 'river') {
+              this.resolveShowdown(game);
+            } else {
+              this.advancePhase(game);
+            }
+            aiActionsNeeded = false;
           } else {
-            this.advancePhase(game);
+            aiActionsNeeded = false;
           }
-        }
-      } else if (activePlayers.every(p => p.currentBet === game.currentBet)) {
-        if (game.phase === 'river') {
-          this.resolveShowdown(game);
         } else {
-          this.advancePhase(game);
+          for (const aiPlayer of aiPlayers) {
+            if (aiPlayer.currentBet < game.currentBet && !aiPlayer.folded) {
+              const aiAction = this.getAIAction(game, aiPlayer);
+              this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
+              
+              const activeAfterAI = game.players.filter(p => !p.folded);
+              if (activeAfterAI.length === 1) {
+                const winner = activeAfterAI[0];
+                winner.chips += game.pot;
+                game.pot = 0;
+                game.phase = 'showdown';
+                this.games.set(gameId, game);
+                return game;
+              }
+              
+              if (aiAction.action === 'raise') {
+                break;
+              }
+            }
+          }
         }
       }
     }
@@ -168,21 +174,26 @@ export class MemStorage implements IStorage {
   }
 
   private resolveShowdown(game: GameState) {
-    const player1 = game.players[0];
-    const player2 = game.players[1];
+    const activePlayers = game.players.filter(p => !p.folded);
     
-    const hand1Value = this.evaluateHand(player1.hand, game.communityCards);
-    const hand2Value = this.evaluateHand(player2.hand, game.communityCards);
+    const playerValues = activePlayers.map(player => ({
+      player,
+      value: this.evaluateHand(player.hand, game.communityCards)
+    }));
 
-    if (hand1Value > hand2Value) {
-      player1.chips += game.pot;
-    } else if (hand2Value > hand1Value) {
-      player2.chips += game.pot;
-    } else {
-      const splitPot = Math.floor(game.pot / 2);
-      player1.chips += splitPot;
-      player2.chips += game.pot - splitPot;
-    }
+    const maxValue = Math.max(...playerValues.map(pv => pv.value));
+    const winners = playerValues.filter(pv => pv.value === maxValue);
+
+    const winAmount = Math.floor(game.pot / winners.length);
+    let remainder = game.pot % winners.length;
+
+    winners.forEach((winner, index) => {
+      let amount = winAmount;
+      if (index === 0 && remainder > 0) {
+        amount += remainder;
+      }
+      winner.player.chips += amount;
+    });
 
     game.pot = 0;
     game.phase = 'showdown';
