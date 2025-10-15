@@ -91,7 +91,7 @@ export const IphoneProMax = (): JSX.Element => {
       <img
         className="absolute inset-0 w-full h-full object-cover"
         alt="Poker in Japan background"
-        src="/figmaAssets/無題 (コピー)_1760567970284.png"
+        src="/figmaAssets/-------------png-1.png"
       />
       
       {isLoading ? (
@@ -99,165 +99,151 @@ export const IphoneProMax = (): JSX.Element => {
           <div className="text-white text-2xl">読み込み中...</div>
         </div>
       ) : game && (
-        <div className="absolute inset-0 flex flex-col">
-          <div className="flex-1 flex flex-col items-center justify-between p-4">
-            <div className="w-full">
-              <div className="bg-black/60 text-white p-3 rounded-lg mb-4">
-                <div className="text-sm">AI - チップ: {opponent?.chips}</div>
+        <>
+          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 flex flex-col items-center">
+            <div className="bg-black/70 text-white px-4 py-2 rounded-lg mb-2">
+              <div className="text-sm font-semibold">AI</div>
+              <div className="text-xs">チップ: {opponent?.chips}</div>
+            </div>
+            {opponent && opponent.hand.length > 0 && (
+              <div className="flex gap-2">
+                <div className="bg-gray-700 rounded-lg w-12 h-16"></div>
+                <div className="bg-gray-700 rounded-lg w-12 h-16"></div>
               </div>
-              {opponent && opponent.hand.length > 0 && (
-                <div className="flex gap-2 justify-center">
-                  <div className="bg-gray-700 rounded-lg w-14 h-20"></div>
-                  <div className="bg-gray-700 rounded-lg w-14 h-20"></div>
-                </div>
-              )}
+            )}
+          </div>
+
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3">
+            {game.communityCards.length > 0 && (
+              <div className="flex gap-2 mb-2">
+                {game.communityCards.map((card, i) => (
+                  <CardComponent key={i} card={card} />
+                ))}
+              </div>
+            )}
+            
+            <div className="bg-black/70 text-white px-6 py-2 rounded-full text-xl font-bold">
+              ポット: {game.pot}
             </div>
 
-            <div className="flex flex-col items-center gap-3">
-              {game.communityCards.length > 0 && (
-                <div className="flex gap-2 mb-2">
-                  {game.communityCards.map((card, i) => (
-                    <CardComponent key={i} card={card} />
-                  ))}
-                </div>
-              )}
-              
-              <div className="bg-black/70 text-white px-6 py-2 rounded-full text-xl font-bold">
-                ポット: {game.pot}
-              </div>
-
-              <div className="text-white text-center bg-black/50 px-4 py-1 rounded-lg">
-                {game.phase === 'betting' && 'プリフロップ'}
-                {game.phase === 'flop' && 'フロップ'}
-                {game.phase === 'turn' && 'ターン'}
-                {game.phase === 'river' && 'リバー'}
-                {game.phase === 'showdown' && 'ショーダウン'}
-              </div>
-            </div>
-
-            <div className="w-full">
-              {player && player.hand.length > 0 && (
-                <div className="flex gap-2 justify-center mb-4">
-                  {player.hand.map((card, i) => (
-                    <CardComponent key={i} card={card} />
-                  ))}
-                </div>
-              )}
-              
-              <div className="bg-black/60 text-white p-3 rounded-lg mb-4">
-                <div className="text-sm">あなた - チップ: {player?.chips}</div>
-                <div className="text-xs mt-1">現在のベット: {player?.currentBet}</div>
-              </div>
-
-              {!player?.folded && game.phase !== 'showdown' && (
-                <div className="space-y-3">
-                  <div className="flex gap-2 justify-center">
-                    <Button
-                      data-testid="button-fold"
-                      onClick={() => handleAction('fold')}
-                      disabled={actionMutation.isPending}
-                      variant="destructive"
-                      className="flex-1"
-                    >
-                      フォールド
-                    </Button>
-                    {canCheck && (
-                      <Button
-                        data-testid="button-check"
-                        onClick={() => handleAction('check')}
-                        disabled={actionMutation.isPending}
-                        variant="secondary"
-                        className="flex-1"
-                      >
-                        チェック
-                      </Button>
-                    )}
-                    {canCall && (
-                      <Button
-                        data-testid="button-call"
-                        onClick={() => handleAction('call')}
-                        disabled={actionMutation.isPending}
-                        className="flex-1"
-                      >
-                        コール ({game.currentBet - (player?.currentBet || 0)})
-                      </Button>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-white text-sm">レイズ:</span>
-                      <Slider
-                        value={[raiseAmount]}
-                        onValueChange={(value) => setRaiseAmount(value[0])}
-                        min={10}
-                        max={Math.min(player?.chips || 0, 500)}
-                        step={10}
-                        className="flex-1"
-                      />
-                      <span className="text-white text-sm w-12">{raiseAmount}</span>
-                    </div>
-                    <Button
-                      data-testid="button-raise"
-                      onClick={() => handleAction('raise')}
-                      disabled={actionMutation.isPending}
-                      className="w-full"
-                      variant="default"
-                    >
-                      レイズ
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {game.phase === 'showdown' && (
-                <div className="text-center space-y-3">
-                  <div className="bg-black/70 text-white p-4 rounded-lg">
-                    <div className="text-lg font-bold mb-2">ゲーム終了</div>
-                    {player && opponent && (
-                      <div className="space-y-2">
-                        {player.hand.length > 0 && (
-                          <div className="text-sm">
-                            <div>あなたの手札:</div>
-                            <div className="flex gap-1 justify-center mt-1">
-                              {player.hand.map((card, i) => (
-                                <div key={i} className="text-xs">
-                                  {card.rank}{suitSymbols[card.suit]}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        {opponent.hand.length > 0 && (
-                          <div className="text-sm">
-                            <div>AIの手札:</div>
-                            <div className="flex gap-1 justify-center mt-1">
-                              {opponent.hand.map((card, i) => (
-                                <div key={i} className="text-xs">
-                                  {card.rank}{suitSymbols[card.suit]}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <Button
-                    data-testid="button-new-game"
-                    onClick={() => {
-                      setGameId(null);
-                      createGameMutation.mutate();
-                    }}
-                    className="w-full"
-                  >
-                    新しいゲーム
-                  </Button>
-                </div>
-              )}
+            <div className="text-white text-center bg-black/50 px-4 py-1 rounded-lg">
+              {game.phase === 'betting' && 'プリフロップ'}
+              {game.phase === 'flop' && 'フロップ'}
+              {game.phase === 'turn' && 'ターン'}
+              {game.phase === 'river' && 'リバー'}
+              {game.phase === 'showdown' && 'ショーダウン'}
             </div>
           </div>
-        </div>
+
+          <div className="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-full max-w-md px-4">
+            {player && player.hand.length > 0 && (
+              <div className="flex gap-2 justify-center mb-3">
+                {player.hand.map((card, i) => (
+                  <CardComponent key={i} card={card} />
+                ))}
+              </div>
+            )}
+            
+            <div className="bg-black/70 text-white px-4 py-2 rounded-lg mb-3 text-center">
+              <div className="text-sm font-semibold">あなた</div>
+              <div className="text-xs">チップ: {player?.chips} | ベット: {player?.currentBet}</div>
+            </div>
+
+            {!player?.folded && game.phase !== 'showdown' && (
+              <div className="space-y-2">
+                <div className="flex gap-2 justify-center">
+                  <Button
+                    data-testid="button-fold"
+                    onClick={() => handleAction('fold')}
+                    disabled={actionMutation.isPending}
+                    variant="destructive"
+                    size="sm"
+                  >
+                    フォールド
+                  </Button>
+                  {canCheck && (
+                    <Button
+                      data-testid="button-check"
+                      onClick={() => handleAction('check')}
+                      disabled={actionMutation.isPending}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      チェック
+                    </Button>
+                  )}
+                  {canCall && (
+                    <Button
+                      data-testid="button-call"
+                      onClick={() => handleAction('call')}
+                      disabled={actionMutation.isPending}
+                      size="sm"
+                    >
+                      コール ({game.currentBet - (player?.currentBet || 0)})
+                    </Button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Slider
+                    value={[raiseAmount]}
+                    onValueChange={(value) => setRaiseAmount(value[0])}
+                    min={10}
+                    max={Math.min(player?.chips || 0, 500)}
+                    step={10}
+                    className="flex-1"
+                  />
+                  <Button
+                    data-testid="button-raise"
+                    onClick={() => handleAction('raise')}
+                    disabled={actionMutation.isPending}
+                    size="sm"
+                    className="min-w-24"
+                  >
+                    レイズ {raiseAmount}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {game.phase === 'showdown' && (
+              <div className="text-center space-y-2">
+                <div className="bg-black/70 text-white p-3 rounded-lg">
+                  <div className="text-base font-bold mb-2">ゲーム終了</div>
+                  {player && opponent && (
+                    <div className="space-y-1 text-xs">
+                      {player.hand.length > 0 && (
+                        <div>
+                          あなた: {player.hand.map((card, i) => (
+                            <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
+                          ))}
+                        </div>
+                      )}
+                      {opponent.hand.length > 0 && (
+                        <div>
+                          AI: {opponent.hand.map((card, i) => (
+                            <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <Button
+                  data-testid="button-new-game"
+                  onClick={() => {
+                    setGameId(null);
+                    createGameMutation.mutate();
+                  }}
+                  className="w-full"
+                  size="sm"
+                >
+                  新しいゲーム
+                </Button>
+              </div>
+            )}
+          </div>
+        </>
       )}
     </main>
   );
