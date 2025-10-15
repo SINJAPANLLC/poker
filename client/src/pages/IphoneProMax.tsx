@@ -87,11 +87,11 @@ export const IphoneProMax = (): JSX.Element => {
   const canCall = (game?.currentBet ?? 0) > 0 && player?.currentBet !== game?.currentBet;
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden">
+    <main className="relative w-screen h-screen overflow-hidden bg-green-900">
       <img
         className="absolute inset-0 w-full h-full object-cover"
         alt="Poker in Japan background"
-        src="/figmaAssets/-------------png-1.png"
+        src="/figmaAssets/無題 (コピー)_1760567970284.png"
       />
       
       {isLoading ? (
