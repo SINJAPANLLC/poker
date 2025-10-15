@@ -89,15 +89,15 @@ export const IphoneProMax = (): JSX.Element => {
 
   const getPlayerPosition = (index: number, total: number) => {
     const positions = [
-      { top: '15%', left: '50%', transform: 'translate(-50%, 0)' },
-      { top: '20%', left: '75%', transform: 'translate(-50%, 0)' },
-      { top: '40%', left: '85%', transform: 'translate(-50%, 0)' },
-      { top: '60%', left: '85%', transform: 'translate(-50%, 0)' },
-      { top: '20%', left: '25%', transform: 'translate(-50%, 0)' },
-      { top: '40%', left: '15%', transform: 'translate(-50%, 0)' },
-      { top: '60%', left: '15%', transform: 'translate(-50%, 0)' },
-      { top: '75%', left: '25%', transform: 'translate(-50%, 0)' },
-      { top: '75%', left: '75%', transform: 'translate(-50%, 0)' }
+      { top: '8%', left: '30%', transform: 'translate(-50%, 0)' },
+      { top: '8%', left: '70%', transform: 'translate(-50%, 0)' },
+      { top: '32%', left: '12%', transform: 'translate(-50%, 0)' },
+      { top: '32%', left: '88%', transform: 'translate(-50%, 0)' },
+      { top: '62%', left: '8%', transform: 'translate(-50%, 0)' },
+      { top: '68%', left: '25%', transform: 'translate(-50%, 0)' },
+      { top: '72%', left: '50%', transform: 'translate(-50%, 0)' },
+      { top: '68%', left: '75%', transform: 'translate(-50%, 0)' },
+      { top: '62%', left: '92%', transform: 'translate(-50%, 0)' }
     ];
 
     if (index >= positions.length) return positions[0];
