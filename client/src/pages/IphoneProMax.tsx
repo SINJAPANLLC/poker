@@ -89,8 +89,8 @@ export const IphoneProMax = (): JSX.Element => {
 
   const getPlayerPosition = (index: number, total: number) => {
     const positions = [
-      { top: '8%', left: '30%', transform: 'translate(-50%, 0)' },
-      { top: '8%', left: '70%', transform: 'translate(-50%, 0)' },
+      { top: '4%', left: '30%', transform: 'translate(-50%, 0)' },
+      { top: '4%', left: '70%', transform: 'translate(-50%, 0)' },
       { top: '32%', left: '12%', transform: 'translate(-50%, 0)' },
       { top: '32%', left: '88%', transform: 'translate(-50%, 0)' },
       { top: '62%', left: '8%', transform: 'translate(-50%, 0)' },
