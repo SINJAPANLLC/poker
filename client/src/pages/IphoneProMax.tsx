@@ -22,11 +22,11 @@ const suitColors = {
 
 function CardComponent({ card }: { card: Card }) {
   return (
-    <div className="bg-white rounded-lg shadow-lg p-2 w-14 h-20 flex flex-col items-center justify-center border-2 border-gray-300">
-      <div className={`text-2xl font-bold ${suitColors[card.suit]}`}>
+    <div className="bg-white rounded-lg shadow-lg p-1.5 w-11 h-16 flex flex-col items-center justify-center border-2 border-gray-300">
+      <div className={`text-xl font-bold ${suitColors[card.suit]}`}>
         {card.rank}
       </div>
-      <div className={`text-2xl ${suitColors[card.suit]}`}>
+      <div className={`text-xl ${suitColors[card.suit]}`}>
         {suitSymbols[card.suit]}
       </div>
     </div>
@@ -35,12 +35,12 @@ function CardComponent({ card }: { card: Card }) {
 
 function CardBack() {
   return (
-    <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-lg w-12 h-16 flex items-center justify-center border-2 border-blue-900 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-lg w-9 h-14 flex items-center justify-center border-2 border-blue-900 relative overflow-hidden">
       <div className="absolute inset-0 opacity-30">
-        <div className="absolute inset-2 border-2 border-white rounded"></div>
-        <div className="absolute inset-4 border border-white rounded"></div>
+        <div className="absolute inset-1.5 border-2 border-white rounded"></div>
+        <div className="absolute inset-3 border border-white rounded"></div>
       </div>
-      <div className="text-white text-2xl font-bold opacity-50">♠</div>
+      <div className="text-white text-xl font-bold opacity-50">♠</div>
     </div>
   );
 }
