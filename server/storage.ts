@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type GameState, type PlayerAction } from "@shared/schema";
+import { type User, type InsertUser, type GameState, type PlayerAction, type Player } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -91,6 +91,43 @@ export class MemStorage implements IStorage {
     const player = game.players.find(p => p.id === playerId);
     if (!player) throw new Error('Player not found');
 
+    this.executeAction(game, player, action, raiseAmount);
+
+    const activePlayers = game.players.filter(p => !p.folded);
+    if (activePlayers.length === 1) {
+      const winner = activePlayers[0];
+      winner.chips += game.pot;
+      game.pot = 0;
+      game.phase = 'showdown';
+      this.games.set(gameId, game);
+      return game;
+    }
+
+    if (activePlayers.filter(p => p.currentBet === game.currentBet).length === activePlayers.length) {
+      this.advancePhase(game);
+    }
+
+    if (playerId === '1' && !game.players.find(p => p.id === '2')?.folded && game.phase !== 'showdown') {
+      const aiPlayer = game.players.find(p => p.id === '2')!;
+      const aiAction = this.getAIAction(game, aiPlayer);
+      this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
+
+      const activePlayersAfterAI = game.players.filter(p => !p.folded);
+      if (activePlayersAfterAI.length === 1) {
+        const winner = activePlayersAfterAI[0];
+        winner.chips += game.pot;
+        game.pot = 0;
+        game.phase = 'showdown';
+      } else if (activePlayersAfterAI.filter(p => p.currentBet === game.currentBet).length === activePlayersAfterAI.length) {
+        this.advancePhase(game);
+      }
+    }
+
+    this.games.set(gameId, game);
+    return game;
+  }
+
+  private executeAction(game: GameState, player: Player, action: PlayerAction, raiseAmount?: number) {
     switch (action) {
       case 'fold':
         player.folded = true;
@@ -114,15 +151,26 @@ export class MemStorage implements IStorage {
       case 'check':
         break;
     }
+  }
 
-    game.currentPlayerIndex = (game.currentPlayerIndex + 1) % game.players.filter(p => !p.folded).length;
-
-    if (game.players.filter(p => !p.folded && p.currentBet === game.currentBet).length === game.players.filter(p => !p.folded).length) {
-      this.advancePhase(game);
+  private getAIAction(game: GameState, aiPlayer: Player): { action: PlayerAction, raiseAmount?: number } {
+    const random = Math.random();
+    
+    if (game.currentBet === 0 || aiPlayer.currentBet === game.currentBet) {
+      if (random < 0.3) {
+        return { action: 'raise', raiseAmount: 20 };
+      } else {
+        return { action: 'check' };
+      }
+    } else {
+      if (random < 0.2) {
+        return { action: 'fold' };
+      } else if (random < 0.7) {
+        return { action: 'call' };
+      } else {
+        return { action: 'raise', raiseAmount: 30 };
+      }
     }
-
-    this.games.set(gameId, game);
-    return game;
   }
 
   private createDeck() {
