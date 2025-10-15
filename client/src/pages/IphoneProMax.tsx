@@ -35,15 +35,18 @@ function CardComponent({ card }: { card: Card }) {
 export const IphoneProMax = (): JSX.Element => {
   const [gameId, setGameId] = useState<string | null>(null);
   const [raiseAmount, setRaiseAmount] = useState(50);
+  const [playerCount, setPlayerCount] = useState(2);
+  const [showPlayerSelect, setShowPlayerSelect] = useState(true);
 
   const createGameMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest('POST', '/api/game');
+    mutationFn: async (count: number) => {
+      const response = await apiRequest('POST', '/api/game', { playerCount: count });
       const data = await response.json() as GameState;
       return data;
     },
     onSuccess: (data) => {
       setGameId(data.id);
+      setShowPlayerSelect(false);
     }
   });
 
@@ -68,9 +71,7 @@ export const IphoneProMax = (): JSX.Element => {
   });
 
   useEffect(() => {
-    if (!gameId) {
-      createGameMutation.mutate();
-    }
+    // プレイヤー選択画面を表示するため、自動でゲームを作成しない
   }, []);
 
   const handleAction = (action: PlayerAction) => {
@@ -111,7 +112,34 @@ export const IphoneProMax = (): JSX.Element => {
         src="/figmaAssets/-------------png-1.png"
       />
       
-      {isLoading ? (
+      {showPlayerSelect ? (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="bg-black/80 p-6 rounded-lg max-w-sm w-full mx-4">
+            <h2 className="text-white text-2xl font-bold mb-4 text-center">プレイヤー数を選択</h2>
+            <div className="grid grid-cols-4 gap-2 mb-4">
+              {[2, 3, 4, 5, 6, 7, 8, 9].map((count) => (
+                <Button
+                  key={count}
+                  data-testid={`button-player-${count}`}
+                  onClick={() => setPlayerCount(count)}
+                  variant={playerCount === count ? "default" : "outline"}
+                  className="h-12"
+                >
+                  {count}人
+                </Button>
+              ))}
+            </div>
+            <Button
+              data-testid="button-start-game"
+              onClick={() => createGameMutation.mutate(playerCount)}
+              disabled={createGameMutation.isPending}
+              className="w-full h-12 text-lg"
+            >
+              ゲームを開始
+            </Button>
+          </div>
+        </div>
+      ) : isLoading ? (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="text-white text-2xl">読み込み中...</div>
         </div>
@@ -262,7 +290,7 @@ export const IphoneProMax = (): JSX.Element => {
                   data-testid="button-new-game"
                   onClick={() => {
                     setGameId(null);
-                    createGameMutation.mutate();
+                    setShowPlayerSelect(true);
                   }}
                   className="w-full"
                   size="sm"

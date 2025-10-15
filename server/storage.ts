@@ -99,52 +99,80 @@ export class MemStorage implements IStorage {
       return game;
     }
 
-    if (playerId === '1' && game.phase !== 'showdown') {
-      let aiActionsNeeded = true;
-      
-      while (aiActionsNeeded) {
-        const aiPlayers = game.players.filter(p => p.id !== '1' && !p.folded);
-        const needsAction = aiPlayers.some(ai => ai.currentBet < game.currentBet);
-        
-        if (!needsAction) {
-          const allMatched = activePlayers.filter(p => !p.folded).every(p => p.currentBet === game.currentBet);
-          if (allMatched) {
-            if (game.phase === 'river') {
-              this.resolveShowdown(game);
-            } else {
-              this.advancePhase(game);
-            }
-            aiActionsNeeded = false;
-          } else {
-            aiActionsNeeded = false;
-          }
-        } else {
-          for (const aiPlayer of aiPlayers) {
-            if (aiPlayer.currentBet < game.currentBet && !aiPlayer.folded) {
-              const aiAction = this.getAIAction(game, aiPlayer);
-              this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
-              
-              const activeAfterAI = game.players.filter(p => !p.folded);
-              if (activeAfterAI.length === 1) {
-                const winner = activeAfterAI[0];
-                winner.chips += game.pot;
-                game.pot = 0;
-                game.phase = 'showdown';
-                this.games.set(gameId, game);
-                return game;
-              }
-              
-              if (aiAction.action === 'raise') {
-                break;
-              }
-            }
-          }
-        }
-      }
+    const humanPlayer = game.players.find(p => p.id === '1');
+    const humanFolded = humanPlayer?.folded || false;
+
+    if (game.phase !== 'showdown') {
+      this.playAIRounds(game);
     }
 
     this.games.set(gameId, game);
     return game;
+  }
+
+  private playAIRounds(game: GameState) {
+    const humanPlayer = game.players.find(p => p.id === '1');
+    const humanFolded = humanPlayer?.folded || false;
+
+    while (game.phase !== 'showdown') {
+      const activePlayers = game.players.filter(p => !p.folded);
+      
+      if (activePlayers.length === 1) {
+        const winner = activePlayers[0];
+        winner.chips += game.pot;
+        game.pot = 0;
+        game.phase = 'showdown';
+        return;
+      }
+
+      const aiPlayers = game.players.filter(p => p.id !== '1' && !p.folded);
+      const needsAction = aiPlayers.some(ai => ai.currentBet < game.currentBet);
+      
+      if (!needsAction) {
+        const allMatched = activePlayers.every(p => p.currentBet === game.currentBet);
+        if (allMatched) {
+          if (game.phase === 'river') {
+            this.resolveShowdown(game);
+            return;
+          } else {
+            this.advancePhase(game);
+            if (humanFolded) {
+              continue;
+            } else {
+              return;
+            }
+          }
+        } else {
+          return;
+        }
+      } else {
+        let raiseHappened = false;
+        for (const aiPlayer of aiPlayers) {
+          if (aiPlayer.currentBet < game.currentBet && !aiPlayer.folded) {
+            const aiAction = this.getAIAction(game, aiPlayer);
+            this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
+            
+            const activeAfterAI = game.players.filter(p => !p.folded);
+            if (activeAfterAI.length === 1) {
+              const winner = activeAfterAI[0];
+              winner.chips += game.pot;
+              game.pot = 0;
+              game.phase = 'showdown';
+              return;
+            }
+            
+            if (aiAction.action === 'raise') {
+              raiseHappened = true;
+              break;
+            }
+          }
+        }
+        
+        if (!raiseHappened && !humanFolded) {
+          return;
+        }
+      }
+    }
   }
 
   private executeAction(game: GameState, player: Player, action: PlayerAction, raiseAmount?: number) {
