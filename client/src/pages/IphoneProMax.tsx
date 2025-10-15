@@ -82,9 +82,26 @@ export const IphoneProMax = (): JSX.Element => {
   };
 
   const player = game?.players.find(p => p.id === '1');
-  const opponent = game?.players.find(p => p.id === '2');
+  const opponents = game?.players.filter(p => p.id !== '1') || [];
   const canCheck = game?.currentBet === 0 || player?.currentBet === game?.currentBet;
   const canCall = (game?.currentBet ?? 0) > 0 && player?.currentBet !== game?.currentBet;
+
+  const getPlayerPosition = (index: number, total: number) => {
+    const positions = [
+      { top: '15%', left: '50%', transform: 'translate(-50%, 0)' },
+      { top: '20%', left: '75%', transform: 'translate(-50%, 0)' },
+      { top: '40%', left: '85%', transform: 'translate(-50%, 0)' },
+      { top: '60%', left: '85%', transform: 'translate(-50%, 0)' },
+      { top: '20%', left: '25%', transform: 'translate(-50%, 0)' },
+      { top: '40%', left: '15%', transform: 'translate(-50%, 0)' },
+      { top: '60%', left: '15%', transform: 'translate(-50%, 0)' },
+      { top: '75%', left: '25%', transform: 'translate(-50%, 0)' },
+      { top: '75%', left: '75%', transform: 'translate(-50%, 0)' }
+    ];
+
+    if (index >= positions.length) return positions[0];
+    return positions[index];
+  };
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-green-900">
@@ -100,18 +117,30 @@ export const IphoneProMax = (): JSX.Element => {
         </div>
       ) : game && (
         <>
-          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 flex flex-col items-center">
-            <div className="bg-black/70 text-white px-4 py-2 rounded-lg mb-2">
-              <div className="text-sm font-semibold">AI</div>
-              <div className="text-xs">チップ: {opponent?.chips}</div>
-            </div>
-            {opponent && opponent.hand.length > 0 && (
-              <div className="flex gap-2">
-                <div className="bg-gray-700 rounded-lg w-12 h-16"></div>
-                <div className="bg-gray-700 rounded-lg w-12 h-16"></div>
+          {opponents.map((opp, idx) => {
+            const position = getPlayerPosition(idx, opponents.length);
+            return (
+              <div
+                key={opp.id}
+                className="absolute flex flex-col items-center"
+                style={position}
+              >
+                <div className={`bg-black/70 text-white px-3 py-1 rounded-lg mb-1 ${opp.folded ? 'opacity-50' : ''}`}>
+                  <div className="text-xs font-semibold">{opp.name}</div>
+                  <div className="text-[10px]">チップ: {opp.chips}</div>
+                </div>
+                {opp.hand.length > 0 && !opp.folded && (
+                  <div className="flex gap-1">
+                    <div className="bg-gray-700 rounded w-8 h-11"></div>
+                    <div className="bg-gray-700 rounded w-8 h-11"></div>
+                  </div>
+                )}
+                {opp.folded && (
+                  <div className="text-red-500 text-xs font-bold">フォールド</div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })}
 
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3">
             {game.communityCards.length > 0 && (
@@ -208,26 +237,26 @@ export const IphoneProMax = (): JSX.Element => {
 
             {game.phase === 'showdown' && (
               <div className="text-center space-y-2">
-                <div className="bg-black/70 text-white p-3 rounded-lg">
+                <div className="bg-black/70 text-white p-3 rounded-lg max-h-48 overflow-y-auto">
                   <div className="text-base font-bold mb-2">ゲーム終了</div>
-                  {player && opponent && (
-                    <div className="space-y-1 text-xs">
-                      {player.hand.length > 0 && (
-                        <div>
-                          あなた: {player.hand.map((card, i) => (
+                  <div className="space-y-1 text-xs">
+                    {player && player.hand.length > 0 && (
+                      <div>
+                        あなた: {player.hand.map((card: Card, i: number) => (
+                          <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
+                        ))}
+                      </div>
+                    )}
+                    {opponents.map((opp) => (
+                      opp.hand.length > 0 && (
+                        <div key={opp.id}>
+                          {opp.name}: {opp.hand.map((card: Card, i: number) => (
                             <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
                           ))}
                         </div>
-                      )}
-                      {opponent.hand.length > 0 && (
-                        <div>
-                          AI: {opponent.hand.map((card, i) => (
-                            <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                      )
+                    ))}
+                  </div>
                 </div>
                 <Button
                   data-testid="button-new-game"
