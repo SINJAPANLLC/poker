@@ -4,6 +4,7 @@ import { type GameState, type Card, type PlayerAction } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
+import { User } from 'lucide-react';
 
 const suitSymbols = {
   hearts: '♥',
@@ -165,18 +166,23 @@ export const IphoneProMax = (): JSX.Element => {
                 className="absolute flex flex-col items-center"
                 style={position}
               >
-                <div className={`bg-black/70 text-white px-3 py-1 rounded-lg mb-1 ${opp.folded ? 'opacity-50' : ''}`}>
+                <div className="flex items-center gap-1 mb-1">
+                  <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''}`}>
+                    <User className="w-6 h-6 text-white" />
+                  </div>
+                  {opp.hand.length > 0 && !opp.folded && (
+                    <div className="flex gap-0.5">
+                      <CardBack />
+                      <CardBack />
+                    </div>
+                  )}
+                </div>
+                <div className={`bg-black/70 text-white px-2 py-1 rounded text-center ${opp.folded ? 'opacity-50' : ''}`}>
                   <div className="text-xs font-semibold">{opp.name}</div>
                   <div className="text-[10px]">チップ: {opp.chips}</div>
                 </div>
-                {opp.hand.length > 0 && !opp.folded && (
-                  <div className="flex gap-1">
-                    <CardBack />
-                    <CardBack />
-                  </div>
-                )}
                 {opp.folded && (
-                  <div className="text-red-500 text-xs font-bold">フォールド</div>
+                  <div className="text-red-500 text-xs font-bold mt-1">フォールド</div>
                 )}
               </div>
             );
@@ -205,17 +211,24 @@ export const IphoneProMax = (): JSX.Element => {
           </div>
 
           <div className="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-full max-w-md px-4">
-            {player && player.hand.length > 0 && (
-              <div className="flex gap-2 justify-center mb-3">
-                {player.hand.map((card, i) => (
-                  <CardComponent key={i} card={card} />
-                ))}
+            <div className="flex flex-col items-center mb-3">
+              <div className="flex items-center gap-2 mb-2">
+                <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''}`}>
+                  <User className="w-8 h-8 text-white" />
+                </div>
+                {player && player.hand.length > 0 && (
+                  <div className="flex gap-2">
+                    {player.hand.map((card, i) => (
+                      <CardComponent key={i} card={card} />
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-            
-            <div className="bg-black/70 text-white px-4 py-2 rounded-lg mb-3 text-center">
-              <div className="text-sm font-semibold">あなた</div>
-              <div className="text-xs">チップ: {player?.chips} | ベット: {player?.currentBet}</div>
+              
+              <div className="bg-black/70 text-white px-4 py-2 rounded-lg text-center">
+                <div className="text-sm font-semibold">あなた</div>
+                <div className="text-xs">チップ: {player?.chips} | ベット: {player?.currentBet}</div>
+              </div>
             </div>
 
             {!player?.folded && game.phase !== 'showdown' && (
