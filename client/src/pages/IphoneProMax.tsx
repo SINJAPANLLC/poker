@@ -32,6 +32,18 @@ function CardComponent({ card }: { card: Card }) {
   );
 }
 
+function CardBack() {
+  return (
+    <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-lg w-12 h-16 flex items-center justify-center border-2 border-blue-900 relative overflow-hidden">
+      <div className="absolute inset-0 opacity-30">
+        <div className="absolute inset-2 border-2 border-white rounded"></div>
+        <div className="absolute inset-4 border border-white rounded"></div>
+      </div>
+      <div className="text-white text-2xl font-bold opacity-50">♠</div>
+    </div>
+  );
+}
+
 export const IphoneProMax = (): JSX.Element => {
   const [gameId, setGameId] = useState<string | null>(null);
   const [raiseAmount, setRaiseAmount] = useState(50);
@@ -159,8 +171,8 @@ export const IphoneProMax = (): JSX.Element => {
                 </div>
                 {opp.hand.length > 0 && !opp.folded && (
                   <div className="flex gap-1">
-                    <div className="bg-gray-700 rounded w-8 h-11"></div>
-                    <div className="bg-gray-700 rounded w-8 h-11"></div>
+                    <CardBack />
+                    <CardBack />
                   </div>
                 )}
                 {opp.folded && (
