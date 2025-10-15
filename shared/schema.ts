@@ -16,3 +16,35 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export type Suit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
+export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A';
+
+export interface Card {
+  suit: Suit;
+  rank: Rank;
+}
+
+export type GamePhase = 'betting' | 'flop' | 'turn' | 'river' | 'showdown';
+export type PlayerAction = 'fold' | 'call' | 'raise' | 'check';
+
+export interface Player {
+  id: string;
+  name: string;
+  chips: number;
+  hand: Card[];
+  currentBet: number;
+  folded: boolean;
+  isDealer: boolean;
+}
+
+export interface GameState {
+  id: string;
+  players: Player[];
+  communityCards: Card[];
+  pot: number;
+  currentBet: number;
+  phase: GamePhase;
+  deck: Card[];
+  currentPlayerIndex: number;
+}
