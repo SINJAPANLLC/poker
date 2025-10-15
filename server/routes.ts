@@ -4,9 +4,14 @@ import { storage } from "./storage";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  const createGameSchema = z.object({
+    playerCount: z.number().min(2).max(9).optional().default(2)
+  });
+
   app.post('/api/game', async (req, res) => {
     try {
-      const game = await storage.createGame();
+      const { playerCount } = createGameSchema.parse(req.body);
+      const game = await storage.createGame(playerCount);
       res.json(game);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
