@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type GameState, type PlayerAction, type Player } from "@shared/schema";
+import { type User, type InsertUser, type GameState, type PlayerAction, type Player, type Card } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -103,23 +103,37 @@ export class MemStorage implements IStorage {
       return game;
     }
 
-    if (activePlayers.filter(p => p.currentBet === game.currentBet).length === activePlayers.length) {
-      this.advancePhase(game);
-    }
-
     if (playerId === '1' && !game.players.find(p => p.id === '2')?.folded && game.phase !== 'showdown') {
       const aiPlayer = game.players.find(p => p.id === '2')!;
-      const aiAction = this.getAIAction(game, aiPlayer);
-      this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
+      
+      if (aiPlayer.currentBet < game.currentBet) {
+        const aiAction = this.getAIAction(game, aiPlayer);
+        this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
 
-      const activePlayersAfterAI = game.players.filter(p => !p.folded);
-      if (activePlayersAfterAI.length === 1) {
-        const winner = activePlayersAfterAI[0];
-        winner.chips += game.pot;
-        game.pot = 0;
-        game.phase = 'showdown';
-      } else if (activePlayersAfterAI.filter(p => p.currentBet === game.currentBet).length === activePlayersAfterAI.length) {
-        this.advancePhase(game);
+        const activePlayersAfterAI = game.players.filter(p => !p.folded);
+        if (activePlayersAfterAI.length === 1) {
+          const winner = activePlayersAfterAI[0];
+          winner.chips += game.pot;
+          game.pot = 0;
+          game.phase = 'showdown';
+          this.games.set(gameId, game);
+          return game;
+        }
+
+        const allMatchedAfterAI = activePlayersAfterAI.every(p => p.currentBet === game.currentBet);
+        if (allMatchedAfterAI && aiAction.action !== 'raise') {
+          if (game.phase === 'river') {
+            this.resolveShowdown(game);
+          } else {
+            this.advancePhase(game);
+          }
+        }
+      } else if (activePlayers.every(p => p.currentBet === game.currentBet)) {
+        if (game.phase === 'river') {
+          this.resolveShowdown(game);
+        } else {
+          this.advancePhase(game);
+        }
       }
     }
 
@@ -133,24 +147,103 @@ export class MemStorage implements IStorage {
         player.folded = true;
         break;
       case 'call':
-        const callAmount = game.currentBet - player.currentBet;
+        const callAmount = Math.min(game.currentBet - player.currentBet, player.chips);
         player.chips -= callAmount;
-        player.currentBet = game.currentBet;
+        player.currentBet += callAmount;
         game.pot += callAmount;
         break;
       case 'raise':
         if (raiseAmount) {
           const totalBet = game.currentBet + raiseAmount;
-          const betAmount = totalBet - player.currentBet;
+          const betAmount = Math.min(totalBet - player.currentBet, player.chips);
           player.chips -= betAmount;
-          player.currentBet = totalBet;
-          game.currentBet = totalBet;
+          player.currentBet += betAmount;
+          game.currentBet = player.currentBet;
           game.pot += betAmount;
         }
         break;
       case 'check':
         break;
     }
+  }
+
+  private resolveShowdown(game: GameState) {
+    const player1 = game.players[0];
+    const player2 = game.players[1];
+    
+    const hand1Value = this.evaluateHand(player1.hand, game.communityCards);
+    const hand2Value = this.evaluateHand(player2.hand, game.communityCards);
+
+    if (hand1Value > hand2Value) {
+      player1.chips += game.pot;
+    } else if (hand2Value > hand1Value) {
+      player2.chips += game.pot;
+    } else {
+      const splitPot = Math.floor(game.pot / 2);
+      player1.chips += splitPot;
+      player2.chips += game.pot - splitPot;
+    }
+
+    game.pot = 0;
+    game.phase = 'showdown';
+  }
+
+  private evaluateHand(hand: Card[], communityCards: Card[]): number {
+    const allCards = [...hand, ...communityCards];
+    const rankValues: { [key: string]: number } = {
+      '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14
+    };
+    
+    const ranks = allCards.map(c => rankValues[c.rank]).sort((a, b) => b - a);
+    const suits = allCards.map(c => c.suit);
+    const highCard = Math.max(...ranks);
+    
+    const rankCounts = new Map<number, number>();
+    ranks.forEach(rank => {
+      rankCounts.set(rank, (rankCounts.get(rank) || 0) + 1);
+    });
+
+    const suitCounts = new Map<string, number>();
+    suits.forEach(suit => {
+      suitCounts.set(suit, (suitCounts.get(suit) || 0) + 1);
+    });
+
+    const isFlush = Array.from(suitCounts.values()).some(count => count >= 5);
+    
+    const isStraight = this.checkStraight(ranks);
+    
+    const hasPair = Array.from(rankCounts.values()).some(count => count >= 2);
+    const hasTwoPair = Array.from(rankCounts.values()).filter(count => count >= 2).length >= 2;
+    const hasThreeOfKind = Array.from(rankCounts.values()).some(count => count >= 3);
+    const hasFourOfKind = Array.from(rankCounts.values()).some(count => count >= 4);
+    const isFullHouse = hasThreeOfKind && hasPair;
+
+    if (isStraight && isFlush) return 9000 + highCard;
+    if (hasFourOfKind) return 8000 + highCard;
+    if (isFullHouse) return 7000 + highCard;
+    if (isFlush) return 6000 + highCard;
+    if (isStraight) return 5000 + highCard;
+    if (hasThreeOfKind) return 4000 + highCard;
+    if (hasTwoPair) return 3000 + highCard;
+    if (hasPair) return 2000 + highCard;
+    return highCard;
+  }
+
+  private checkStraight(ranks: number[]): boolean {
+    const uniqueRanks = Array.from(new Set(ranks)).sort((a, b) => b - a);
+    
+    for (let i = 0; i <= uniqueRanks.length - 5; i++) {
+      if (uniqueRanks[i] - uniqueRanks[i + 4] === 4) {
+        return true;
+      }
+    }
+    
+    if (uniqueRanks.includes(14) && uniqueRanks.includes(5) && uniqueRanks.includes(4) && 
+        uniqueRanks.includes(3) && uniqueRanks.includes(2)) {
+      return true;
+    }
+    
+    return false;
   }
 
   private getAIAction(game: GameState, aiPlayer: Player): { action: PlayerAction, raiseAmount?: number } {

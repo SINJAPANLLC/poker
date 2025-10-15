@@ -211,7 +211,38 @@ export const IphoneProMax = (): JSX.Element => {
               )}
 
               {game.phase === 'showdown' && (
-                <div className="text-center">
+                <div className="text-center space-y-3">
+                  <div className="bg-black/70 text-white p-4 rounded-lg">
+                    <div className="text-lg font-bold mb-2">ゲーム終了</div>
+                    {player && opponent && (
+                      <div className="space-y-2">
+                        {player.hand.length > 0 && (
+                          <div className="text-sm">
+                            <div>あなたの手札:</div>
+                            <div className="flex gap-1 justify-center mt-1">
+                              {player.hand.map((card, i) => (
+                                <div key={i} className="text-xs">
+                                  {card.rank}{suitSymbols[card.suit]}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {opponent.hand.length > 0 && (
+                          <div className="text-sm">
+                            <div>AIの手札:</div>
+                            <div className="flex gap-1 justify-center mt-1">
+                              {opponent.hand.map((card, i) => (
+                                <div key={i} className="text-xs">
+                                  {card.rank}{suitSymbols[card.suit]}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                   <Button
                     data-testid="button-new-game"
                     onClick={() => {
