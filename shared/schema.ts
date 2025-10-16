@@ -75,4 +75,5 @@ export interface GameState {
   currentPlayerIndex: number;
   winnerId?: string;
   winnerHand?: string;
+  userId?: string;
 }

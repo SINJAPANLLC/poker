@@ -9,7 +9,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUserChips(id: string, chips: number): Promise<User>;
   
-  createGame(playerCount?: number): Promise<GameState>;
+  createGame(playerCount?: number, userId?: string): Promise<GameState>;
   getGame(id: string): Promise<GameState | undefined>;
   updateGame(id: string, game: GameState): Promise<GameState>;
   playerAction(gameId: string, playerId: string, action: PlayerAction, raiseAmount?: number): Promise<GameState>;
@@ -45,9 +45,17 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createGame(playerCount: number = 2): Promise<GameState> {
+  async createGame(playerCount: number = 2, userId?: string): Promise<GameState> {
     const id = randomUUID();
     const count = Math.min(Math.max(playerCount, 2), 9);
+    
+    let userChips = 1000;
+    if (userId) {
+      const user = await this.getUser(userId);
+      if (user) {
+        userChips = user.chips;
+      }
+    }
     
     const players: Player[] = [];
     const dealerIndex = Math.floor(Math.random() * count);
@@ -58,7 +66,7 @@ export class DatabaseStorage implements IStorage {
       players.push({
         id: String(i + 1),
         name: i === 0 ? 'あなた' : `AI ${i}`,
-        chips: 1000,
+        chips: i === 0 ? userChips : 1000,
         hand: [],
         currentBet: 0,
         folded: false,
@@ -76,7 +84,8 @@ export class DatabaseStorage implements IStorage {
       currentBet: 0,
       phase: 'betting',
       deck: this.createDeck(),
-      currentPlayerIndex: 0
+      currentPlayerIndex: 0,
+      userId
     };
     
     this.dealCards(game);

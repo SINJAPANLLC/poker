@@ -1,10 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { type GameState } from '@shared/schema';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Trophy } from 'lucide-react';
+import { useEffect } from 'react';
 
 export default function GameHistory() {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      setLocation('/login');
+    }
+  }, []);
+
   const { data: games, isLoading } = useQuery<GameState[]>({
     queryKey: ['/api/games'],
   });

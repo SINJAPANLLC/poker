@@ -161,7 +161,8 @@ export const IphoneProMax = (): JSX.Element => {
 
   const createGameMutation = useMutation({
     mutationFn: async (count: number) => {
-      const response = await apiRequest('POST', '/api/game', { playerCount: count });
+      const userId = localStorage.getItem('userId');
+      const response = await apiRequest('POST', '/api/game', { playerCount: count, userId });
       const data = await response.json() as GameState;
       return data;
     },
@@ -190,7 +191,22 @@ export const IphoneProMax = (): JSX.Element => {
     }
   });
 
+  const updateChipsMutation = useMutation({
+    mutationFn: async (chips: number) => {
+      const userId = localStorage.getItem('userId');
+      if (!userId) return;
+      const response = await apiRequest('PATCH', `/api/user/${userId}/chips`, { chips });
+      const data = await response.json();
+      return data;
+    }
+  });
+
   useEffect(() => {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      window.location.href = '/login';
+      return;
+    }
     createGameMutation.mutate(9);
   }, []);
 
@@ -204,6 +220,12 @@ export const IphoneProMax = (): JSX.Element => {
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
       }
+
+      const userId = localStorage.getItem('userId');
+      if (userId && game.players[0]) {
+        updateChipsMutation.mutate(game.players[0].chips);
+      }
+
       const timer = setTimeout(() => {
         setGameId(null);
         createGameMutation.mutate(9);

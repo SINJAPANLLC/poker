@@ -3,16 +3,18 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
 import { insertUserSchema } from "@shared/schema";
+import bcrypt from "bcryptjs";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const createGameSchema = z.object({
-    playerCount: z.number().min(2).max(9).optional().default(2)
+    playerCount: z.number().min(2).max(9).optional().default(2),
+    userId: z.string().optional()
   });
 
   app.post('/api/game', async (req, res) => {
     try {
-      const { playerCount } = createGameSchema.parse(req.body);
-      const game = await storage.createGame(playerCount);
+      const { playerCount, userId } = createGameSchema.parse(req.body);
+      const game = await storage.createGame(playerCount, userId);
       res.json(game);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -65,7 +67,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'ユーザー名は既に使用されています' });
       }
 
-      const user = await storage.createUser({ username, password });
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const user = await storage.createUser({ username, password: hashedPassword });
       res.json({ id: user.id, username: user.username, chips: user.chips });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -77,7 +80,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { username, password } = insertUserSchema.parse(req.body);
       
       const user = await storage.getUserByUsername(username);
-      if (!user || user.password !== password) {
+      if (!user) {
+        return res.status(401).json({ message: 'ユーザー名またはパスワードが正しくありません' });
+      }
+
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
         return res.status(401).json({ message: 'ユーザー名またはパスワードが正しくありません' });
       }
 
