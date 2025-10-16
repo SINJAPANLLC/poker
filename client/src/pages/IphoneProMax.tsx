@@ -250,7 +250,7 @@ export const IphoneProMax = (): JSX.Element => {
             </div>
 
             {!player?.folded && game.phase !== 'showdown' && (
-              <div className="space-y-2">
+              <div className="h-48 flex flex-col justify-end">
                 {!showRaiseSlider ? (
                   <div className="flex gap-1 justify-center">
                     <Button
