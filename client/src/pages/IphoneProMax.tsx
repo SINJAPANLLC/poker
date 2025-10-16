@@ -140,14 +140,14 @@ export const IphoneProMax = (): JSX.Element => {
 
   const getPlayerPosition = (index: number, total: number) => {
     const positions = [
-      { top: '4%', left: '30%', transform: 'translate(-50%, 0)' },
-      { top: '4%', left: '70%', transform: 'translate(-50%, 0)' },
-      { top: '18%', left: '12%', transform: 'translate(-50%, 0)' },
-      { top: '18%', left: '88%', transform: 'translate(-50%, 0)' },
-      { top: '35%', left: '12%', transform: 'translate(-50%, 0)' },
-      { top: '35%', left: '88%', transform: 'translate(-50%, 0)' },
-      { top: '58%', left: '12%', transform: 'translate(-50%, 0)' },
-      { top: '58%', left: '88%', transform: 'translate(-50%, 0)' },
+      { top: '58%', left: '12%', transform: 'translate(-50%, 0)' },  // AI 1 → AI 7の位置
+      { top: '35%', left: '12%', transform: 'translate(-50%, 0)' },  // AI 2 → AI 5の位置
+      { top: '18%', left: '12%', transform: 'translate(-50%, 0)' },  // AI 3
+      { top: '18%', left: '88%', transform: 'translate(-50%, 0)' },  // AI 4
+      { top: '4%', left: '70%', transform: 'translate(-50%, 0)' },   // AI 5 → AI 2の位置
+      { top: '35%', left: '88%', transform: 'translate(-50%, 0)' },  // AI 6
+      { top: '4%', left: '30%', transform: 'translate(-50%, 0)' },   // AI 7 → AI 1の位置
+      { top: '58%', left: '88%', transform: 'translate(-50%, 0)' },  // AI 8
       { top: '72%', left: '50%', transform: 'translate(-50%, 0)' }
     ];
 
