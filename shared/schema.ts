@@ -36,6 +36,8 @@ export interface Player {
   currentBet: number;
   folded: boolean;
   isDealer: boolean;
+  isSmallBlind: boolean;
+  isBigBlind: boolean;
   lastAction?: PlayerAction;
 }
 

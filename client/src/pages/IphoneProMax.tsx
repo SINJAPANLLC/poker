@@ -234,6 +234,21 @@ export const IphoneProMax = (): JSX.Element => {
                   <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''}`}>
                     <User className="w-6 h-6 text-white" />
                   </div>
+                  {opp.isDealer && (
+                    <div className="absolute -top-2 -left-2 w-6 h-6 bg-white text-black rounded-full font-bold text-xs flex items-center justify-center border-2 border-yellow-500 shadow-lg z-10">
+                      D
+                    </div>
+                  )}
+                  {opp.isSmallBlind && (
+                    <div className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 text-white rounded-full font-bold text-xs flex items-center justify-center border-2 border-red-300 shadow-lg z-10">
+                      SB
+                    </div>
+                  )}
+                  {opp.isBigBlind && (
+                    <div className="absolute -top-2 -left-2 w-6 h-6 bg-blue-700 text-white rounded-full font-bold text-xs flex items-center justify-center border-2 border-blue-400 shadow-lg z-10">
+                      BB
+                    </div>
+                  )}
                   {opp.hand.length > 0 && !opp.folded && (
                     <div className="flex gap-0.5">
                       <CardBack />
@@ -288,10 +303,25 @@ export const IphoneProMax = (): JSX.Element => {
 
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
             <div className="flex flex-col items-center mb-3">
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-2 relative">
                 <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''}`}>
                   <User className="w-8 h-8 text-white" />
                 </div>
+                {player?.isDealer && (
+                  <div className="absolute -top-2 left-1 w-7 h-7 bg-white text-black rounded-full font-bold text-sm flex items-center justify-center border-2 border-yellow-500 shadow-lg z-10">
+                    D
+                  </div>
+                )}
+                {player?.isSmallBlind && (
+                  <div className="absolute -top-2 left-1 w-7 h-7 bg-red-500 text-white rounded-full font-bold text-[10px] flex items-center justify-center border-2 border-red-300 shadow-lg z-10">
+                    SB
+                  </div>
+                )}
+                {player?.isBigBlind && (
+                  <div className="absolute -top-2 left-1 w-7 h-7 bg-blue-700 text-white rounded-full font-bold text-[10px] flex items-center justify-center border-2 border-blue-400 shadow-lg z-10">
+                    BB
+                  </div>
+                )}
                 {player && player.hand.length > 0 && (
                   <div className="flex gap-2">
                     {player.hand.map((card, i) => (

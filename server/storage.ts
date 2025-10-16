@@ -43,6 +43,10 @@ export class MemStorage implements IStorage {
     const count = Math.min(Math.max(playerCount, 2), 9);
     
     const players: Player[] = [];
+    const dealerIndex = 0;
+    const sbIndex = (dealerIndex + 1) % count;
+    const bbIndex = (dealerIndex + 2) % count;
+    
     for (let i = 0; i < count; i++) {
       players.push({
         id: String(i + 1),
@@ -51,7 +55,9 @@ export class MemStorage implements IStorage {
         hand: [],
         currentBet: 0,
         folded: false,
-        isDealer: i === 0
+        isDealer: i === dealerIndex,
+        isSmallBlind: i === sbIndex,
+        isBigBlind: i === bbIndex
       });
     }
     
