@@ -22,38 +22,109 @@ const suitColors = {
 
 function CardComponent({ card, large = false }: { card: Card, large?: boolean }) {
   const isLarge = large;
-  const sizeClasses = isLarge ? "w-12 h-16" : "w-9 h-12";
-  const cornerSize = isLarge ? "text-xs" : "text-[9px]";
-  const centerSize = isLarge ? "text-2xl" : "text-lg";
-  const padding = isLarge ? "p-1" : "p-0.5";
+  const sizeClasses = isLarge ? "w-14 h-20" : "w-10 h-14";
+  const cornerSize = isLarge ? "text-sm" : "text-[10px]";
+  const centerSize = isLarge ? "text-3xl" : "text-xl";
+  
+  const getCenterSymbols = () => {
+    const symbol = suitSymbols[card.suit];
+    const color = suitColors[card.suit];
+    const size = centerSize;
+    
+    // 数字カード用の配置パターン
+    const patterns: { [key: string]: JSX.Element } = {
+      'A': <div className={`${size} ${color} font-bold`}>{symbol}</div>,
+      '2': (
+        <div className="flex flex-col justify-between h-full py-4">
+          <div className={`${size} ${color}`}>{symbol}</div>
+          <div className={`${size} ${color} rotate-180`}>{symbol}</div>
+        </div>
+      ),
+      '3': (
+        <div className="flex flex-col justify-between h-full py-3">
+          <div className={`${size} ${color}`}>{symbol}</div>
+          <div className={`${size} ${color}`}>{symbol}</div>
+          <div className={`${size} ${color} rotate-180`}>{symbol}</div>
+        </div>
+      ),
+      '4': (
+        <div className="grid grid-cols-2 gap-x-4 h-full items-center px-2">
+          <div className={`${size} ${color}`}>{symbol}</div>
+          <div className={`${size} ${color}`}>{symbol}</div>
+          <div className={`${size} ${color} rotate-180`}>{symbol}</div>
+          <div className={`${size} ${color} rotate-180`}>{symbol}</div>
+        </div>
+      ),
+      '5': (
+        <div className="relative h-full">
+          <div className="grid grid-cols-2 gap-x-4 h-full items-center px-2">
+            <div className={`${size} ${color}`}>{symbol}</div>
+            <div className={`${size} ${color}`}>{symbol}</div>
+            <div className={`${size} ${color} rotate-180`}>{symbol}</div>
+            <div className={`${size} ${color} rotate-180`}>{symbol}</div>
+          </div>
+          <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${size} ${color}`}>{symbol}</div>
+        </div>
+      ),
+    };
+    
+    // J, Q, K はシンプルに中央に大きく表示
+    if (['J', 'Q', 'K'].includes(card.rank)) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className={`text-4xl ${color} font-bold`}>{card.rank}</div>
+        </div>
+      );
+    }
+    
+    return patterns[card.rank] || <div className={`${size} ${color}`}>{symbol}</div>;
+  };
   
   return (
-    <div className={`bg-white rounded shadow-xl ${sizeClasses} ${padding} border border-gray-400 relative`}>
-      {/* 左上のランクと記号 */}
-      <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-none">
-        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
+    <div className={`bg-white rounded-sm ${sizeClasses} border-2 border-gray-300 relative shadow-md`} style={{boxShadow: '0 2px 4px rgba(0,0,0,0.1)'}}>
+      {/* 左上 */}
+      <div className="absolute top-1 left-1 flex flex-col items-center leading-none">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`} style={{fontFamily: 'serif'}}>
           {card.rank}
         </div>
-        <div className={`${cornerSize} ${suitColors[card.suit]} -mt-0.5`}>
+        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
           {suitSymbols[card.suit]}
         </div>
       </div>
       
-      {/* 右下のランクと記号（反転） */}
-      <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-none rotate-180">
-        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
+      {/* 右上 */}
+      <div className="absolute top-1 right-1 flex flex-col items-center leading-none">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`} style={{fontFamily: 'serif'}}>
           {card.rank}
         </div>
-        <div className={`${cornerSize} ${suitColors[card.suit]} -mt-0.5`}>
+        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
           {suitSymbols[card.suit]}
         </div>
       </div>
       
-      {/* 中央の記号 */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className={`${centerSize} ${suitColors[card.suit]}`}>
+      {/* 左下（反転） */}
+      <div className="absolute bottom-1 left-1 flex flex-col items-center leading-none rotate-180">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`} style={{fontFamily: 'serif'}}>
+          {card.rank}
+        </div>
+        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
           {suitSymbols[card.suit]}
         </div>
+      </div>
+      
+      {/* 右下（反転） */}
+      <div className="absolute bottom-1 right-1 flex flex-col items-center leading-none rotate-180">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`} style={{fontFamily: 'serif'}}>
+          {card.rank}
+        </div>
+        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
+          {suitSymbols[card.suit]}
+        </div>
+      </div>
+      
+      {/* 中央の記号配置 */}
+      <div className="absolute inset-0 flex items-center justify-center px-2">
+        {getCenterSymbols()}
       </div>
     </div>
   );
