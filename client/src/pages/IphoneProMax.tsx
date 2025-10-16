@@ -122,6 +122,16 @@ export const IphoneProMax = (): JSX.Element => {
     createGameMutation.mutate(9);
   }, []);
 
+  useEffect(() => {
+    if (game?.phase === 'showdown') {
+      const timer = setTimeout(() => {
+        setGameId(null);
+        createGameMutation.mutate(9);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [game?.phase]);
+
   const handleAction = (action: PlayerAction) => {
     if (action === 'raise') {
       actionMutation.mutate({ action, raiseAmount });
@@ -221,8 +231,16 @@ export const IphoneProMax = (): JSX.Element => {
                   )}
                   {opp.hand.length > 0 && !opp.folded && (
                     <div className="flex gap-0.5">
-                      <CardBack />
-                      <CardBack />
+                      {game.phase === 'showdown' ? (
+                        opp.hand.map((card, i) => (
+                          <CardComponent key={i} card={card} />
+                        ))
+                      ) : (
+                        <>
+                          <CardBack />
+                          <CardBack />
+                        </>
+                      )}
                     </div>
                   )}
                   {opp.currentBet > 0 && !opp.folded && (
@@ -409,43 +427,6 @@ export const IphoneProMax = (): JSX.Element => {
                     </div>
                   </div>
                 )}
-              </div>
-            )}
-
-            {game.phase === 'showdown' && (
-              <div className="text-center space-y-2">
-                <div className="bg-black/70 text-white p-3 rounded-lg max-h-48 overflow-y-auto">
-                  <div className="text-base font-bold mb-2">ゲーム終了</div>
-                  <div className="space-y-1 text-xs">
-                    {player && player.hand.length > 0 && (
-                      <div>
-                        あなた: {player.hand.map((card: Card, i: number) => (
-                          <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
-                        ))}
-                      </div>
-                    )}
-                    {opponents.map((opp) => (
-                      opp.hand.length > 0 && (
-                        <div key={opp.id}>
-                          {opp.name}: {opp.hand.map((card: Card, i: number) => (
-                            <span key={i}>{card.rank}{suitSymbols[card.suit]} </span>
-                          ))}
-                        </div>
-                      )
-                    ))}
-                  </div>
-                </div>
-                <Button
-                  data-testid="button-new-game"
-                  onClick={() => {
-                    setGameId(null);
-                    setShowPlayerSelect(true);
-                  }}
-                  className="w-full"
-                  size="sm"
-                >
-                  新しいゲーム
-                </Button>
               </div>
             )}
           </div>
