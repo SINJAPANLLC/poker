@@ -21,25 +21,37 @@ const suitColors = {
 };
 
 function CardComponent({ card, large = false }: { card: Card, large?: boolean }) {
-  if (large) {
-    return (
-      <div className="bg-white rounded-lg shadow-lg p-1.5 w-12 h-16 flex flex-col items-center justify-center border-2 border-gray-300">
-        <div className={`text-lg font-bold ${suitColors[card.suit]}`}>
+  const sizeClasses = large ? "w-14 h-20" : "w-10 h-14";
+  const cornerSize = large ? "text-sm" : "text-xs";
+  const centerSize = large ? "text-2xl" : "text-xl";
+  
+  return (
+    <div className={`bg-white rounded-lg shadow-xl ${sizeClasses} border-2 border-gray-300 relative`}>
+      {/* 左上 */}
+      <div className="absolute top-1 left-1 flex flex-col items-center leading-none">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
           {card.rank}
         </div>
-        <div className={`text-lg ${suitColors[card.suit]}`}>
+        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
           {suitSymbols[card.suit]}
         </div>
       </div>
-    );
-  }
-  return (
-    <div className="bg-white rounded shadow-lg p-1 w-9 h-12 flex flex-col items-center justify-center border border-gray-300">
-      <div className={`text-sm font-bold ${suitColors[card.suit]}`}>
-        {card.rank}
+      
+      {/* 右下（回転） */}
+      <div className="absolute bottom-1 right-1 flex flex-col items-center leading-none rotate-180">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
+          {card.rank}
+        </div>
+        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
+          {suitSymbols[card.suit]}
+        </div>
       </div>
-      <div className={`text-sm ${suitColors[card.suit]}`}>
-        {suitSymbols[card.suit]}
+      
+      {/* 中央 */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className={`${centerSize} ${suitColors[card.suit]} font-bold`}>
+          {suitSymbols[card.suit]}
+        </div>
       </div>
     </div>
   );
@@ -47,11 +59,11 @@ function CardComponent({ card, large = false }: { card: Card, large?: boolean })
 
 function CardBack() {
   return (
-    <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-blue-800 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg shadow-xl w-10 h-14 flex items-center justify-center border-2 border-blue-800 relative overflow-hidden">
       <div className="absolute inset-0 opacity-30">
-        <div className="absolute inset-1 border border-white rounded"></div>
+        <div className="absolute inset-1.5 border-2 border-white rounded"></div>
       </div>
-      <div className="text-white text-sm font-bold opacity-50">♠</div>
+      <div className="text-white text-xl font-bold opacity-50">♠</div>
     </div>
   );
 }
