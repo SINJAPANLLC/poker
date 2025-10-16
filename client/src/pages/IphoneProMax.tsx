@@ -361,7 +361,7 @@ export const IphoneProMax = (): JSX.Element => {
                       textShadow: '0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.6)'
                     }}
                   >
-                    オールイン！
+                    ALL IN
                   </motion.div>
                   <motion.div
                     animate={{ 
