@@ -296,6 +296,7 @@ export const IphoneProMax = (): JSX.Element => {
         setTimeout(() => setShowWinnerHand(null), 2000);
       }
       if (game?.winnerId === '1') {
+        playSound('win');
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
       }
@@ -312,6 +313,13 @@ export const IphoneProMax = (): JSX.Element => {
       return () => clearTimeout(timer);
     }
   }, [game?.phase]);
+
+  // フロップ、ターン、リバー時のカード音
+  useEffect(() => {
+    if (game?.phase === 'flop' || game?.phase === 'turn' || game?.phase === 'river') {
+      playSound('card');
+    }
+  }, [game?.phase, game?.communityCards?.length]);
 
   useEffect(() => {
     if (game?.pot !== undefined && game.pot !== displayPot) {
@@ -372,6 +380,15 @@ export const IphoneProMax = (): JSX.Element => {
   }, [isPlayerTurn, turnTimer]);
 
   const handleAction = (action: PlayerAction) => {
+    // 効果音を再生
+    if (action === 'fold') {
+      playSound('fold');
+    } else if (action === 'check') {
+      playSound('check');
+    } else if (action === 'raise' || action === 'call') {
+      playSound('chip');
+    }
+
     if (action === 'raise' || action === 'call') {
       const newChip = { id: chipIdCounter, from: 'player' };
       setFlyingChips(prev => [...prev, newChip]);
