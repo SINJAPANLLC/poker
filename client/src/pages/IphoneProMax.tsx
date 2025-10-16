@@ -234,6 +234,7 @@ export const IphoneProMax = (): JSX.Element => {
   const [raiseAmount, setRaiseAmount] = useState(50);
   const [showRaiseSlider, setShowRaiseSlider] = useState(false);
   const [showAllIn, setShowAllIn] = useState(false);
+  const [showWinnerHand, setShowWinnerHand] = useState<string | null>(null);
 
   const createGameMutation = useMutation({
     mutationFn: async (count: number) => {
@@ -272,6 +273,10 @@ export const IphoneProMax = (): JSX.Element => {
 
   useEffect(() => {
     if (game?.phase === 'showdown') {
+      if (game?.winnerHand) {
+        setShowWinnerHand(game.winnerHand);
+        setTimeout(() => setShowWinnerHand(null), 2000);
+      }
       const timer = setTimeout(() => {
         setGameId(null);
         createGameMutation.mutate(9);
@@ -362,6 +367,57 @@ export const IphoneProMax = (): JSX.Element => {
                     }}
                   >
                     ALL IN
+                  </motion.div>
+                  <motion.div
+                    animate={{ 
+                      opacity: [0.5, 1, 0.5],
+                      scale: [1, 1.5, 1]
+                    }}
+                    transition={{ 
+                      repeat: Infinity, 
+                      duration: 1 
+                    }}
+                    className="absolute inset-0 bg-yellow-400/30 blur-3xl"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {showWinnerHand && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 z-50 pointer-events-none"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-yellow-600/20 via-amber-500/20 to-yellow-600/20 animate-pulse" />
+              <motion.div
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ 
+                  type: "spring", 
+                  stiffness: 200, 
+                  damping: 10 
+                }}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <div className="relative">
+                  <motion.div
+                    animate={{ 
+                      scale: [1, 1.2, 1],
+                      rotate: [0, 5, -5, 0]
+                    }}
+                    transition={{ 
+                      repeat: Infinity, 
+                      duration: 0.5 
+                    }}
+                    className="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-500 to-yellow-400 drop-shadow-2xl"
+                    style={{
+                      textShadow: '0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(251, 191, 36, 0.6)'
+                    }}
+                  >
+                    {showWinnerHand}
                   </motion.div>
                   <motion.div
                     animate={{ 

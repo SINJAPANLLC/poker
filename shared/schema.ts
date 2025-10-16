@@ -51,4 +51,5 @@ export interface GameState {
   deck: Card[];
   currentPlayerIndex: number;
   winnerId?: string;
+  winnerHand?: string;
 }

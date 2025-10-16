@@ -237,10 +237,23 @@ export class MemStorage implements IStorage {
     // Set the winner ID (if only one winner)
     if (winners.length === 1) {
       game.winnerId = winners[0].player.id;
+      game.winnerHand = this.getHandName(winners[0].value);
     }
 
     game.pot = 0;
     game.phase = 'showdown';
+  }
+
+  private getHandName(value: number): string {
+    if (value >= 9000) return 'ストレートフラッシュ';
+    if (value >= 8000) return 'フォーカード';
+    if (value >= 7000) return 'フルハウス';
+    if (value >= 6000) return 'フラッシュ';
+    if (value >= 5000) return 'ストレート';
+    if (value >= 4000) return 'スリーカード';
+    if (value >= 3000) return 'ツーペア';
+    if (value >= 2000) return 'ワンペア';
+    return 'ハイカード';
   }
 
   private evaluateHand(hand: Card[], communityCards: Card[]): number {
