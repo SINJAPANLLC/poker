@@ -100,6 +100,7 @@ export class MemStorage implements IStorage {
       const winner = activePlayers[0];
       winner.chips += game.pot;
       game.pot = 0;
+      game.winnerId = winner.id;
       game.phase = 'showdown';
       this.games.set(gameId, game);
       return game;
@@ -127,6 +128,7 @@ export class MemStorage implements IStorage {
         const winner = activePlayers[0];
         winner.chips += game.pot;
         game.pot = 0;
+        game.winnerId = winner.id;
         game.phase = 'showdown';
         return;
       }
@@ -163,6 +165,7 @@ export class MemStorage implements IStorage {
               const winner = activeAfterAI[0];
               winner.chips += game.pot;
               game.pot = 0;
+              game.winnerId = winner.id;
               game.phase = 'showdown';
               return;
             }
@@ -230,6 +233,11 @@ export class MemStorage implements IStorage {
       }
       winner.player.chips += amount;
     });
+
+    // Set the winner ID (if only one winner)
+    if (winners.length === 1) {
+      game.winnerId = winners[0].player.id;
+    }
 
     game.pot = 0;
     game.phase = 'showdown';

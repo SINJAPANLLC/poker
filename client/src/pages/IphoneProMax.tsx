@@ -211,9 +211,14 @@ export const IphoneProMax = (): JSX.Element => {
                 style={position}
               >
                 <div className="flex items-center gap-1 mb-1 relative">
-                  <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''}`}>
+                  <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === opp.id ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}>
                     <User className="w-6 h-6 text-white" />
                   </div>
+                  {game.phase === 'showdown' && game.winnerId === opp.id && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-lg z-20">
+                      勝者
+                    </div>
+                  )}
                   {opp.isDealer && (
                     <div className="absolute -top-2 -left-2 w-6 h-6 bg-white text-black rounded-full font-bold text-xs flex items-center justify-center border-2 border-yellow-500 shadow-lg z-10">
                       D
@@ -292,9 +297,14 @@ export const IphoneProMax = (): JSX.Element => {
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
             <div className="flex flex-col items-center mb-3">
               <div className="flex items-center gap-2 mb-2 relative">
-                <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''}`}>
+                <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}>
                   <User className="w-8 h-8 text-white" />
                 </div>
+                {game.phase === 'showdown' && game.winnerId === '1' && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-sm font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-lg z-20">
+                    勝者
+                  </div>
+                )}
                 {player?.isDealer && (
                   <div className="absolute -top-2 left-1 w-7 h-7 bg-white text-black rounded-full font-bold text-sm flex items-center justify-center border-2 border-yellow-500 shadow-lg z-10">
                     D

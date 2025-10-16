@@ -50,4 +50,5 @@ export interface GameState {
   phase: GamePhase;
   deck: Card[];
   currentPlayerIndex: number;
+  winnerId?: string;
 }
