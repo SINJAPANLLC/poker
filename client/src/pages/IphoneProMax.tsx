@@ -4,7 +4,7 @@ import { type GameState, type Card, type PlayerAction } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { User } from 'lucide-react';
+import { User, Menu, MessageSquare } from 'lucide-react';
 
 const suitSymbols = {
   hearts: '♥',
@@ -158,6 +158,24 @@ export const IphoneProMax = (): JSX.Element => {
         </div>
       ) : game && (
         <>
+          <Button
+            data-testid="button-menu"
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 left-4 z-10 bg-black/50 hover:bg-black/70 text-white"
+          >
+            <Menu className="h-6 w-6" />
+          </Button>
+
+          <Button
+            data-testid="button-chat"
+            variant="ghost"
+            size="icon"
+            className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white"
+          >
+            <MessageSquare className="h-6 w-6" />
+          </Button>
+
           <div className="absolute top-2 left-1/2 -translate-x-1/2 text-white text-center bg-black/50 px-4 py-1 rounded-lg">
             {game.phase === 'betting' && 'プリフロップ'}
             {game.phase === 'flop' && 'フロップ'}
