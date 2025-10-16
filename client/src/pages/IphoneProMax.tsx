@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
 import { User, Menu, MessageSquare, Coins } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const suitSymbols = {
   hearts: '♥',
@@ -40,7 +41,11 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
   };
   
   return (
-    <div className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.8, y: -20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
       {/* 左上 */}
       <div className={`absolute ${topPadding} ${leftPadding} flex flex-col items-center leading-tight`}>
         <div className={`${cornerSize} font-bold`} style={gradientStyle}>
@@ -67,18 +72,22 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
           {suitSymbols[card.suit]}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 function CardBack() {
   return (
-    <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-blue-800 relative overflow-hidden">
+    <motion.div 
+      initial={{ opacity: 0, scale: 0.8, y: -20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="bg-gradient-to-br from-blue-500 to-blue-700 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-blue-800 relative overflow-hidden">
       <div className="absolute inset-0 opacity-30">
         <div className="absolute inset-1 border border-white rounded"></div>
       </div>
       <div className="text-white text-sm font-bold opacity-50">♠</div>
-    </div>
+    </motion.div>
   );
 }
 
