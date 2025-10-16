@@ -108,8 +108,8 @@ export const IphoneProMax = (): JSX.Element => {
       { top: '18%', left: '88%', transform: 'translate(-50%, 0)' },
       { top: '35%', left: '12%', transform: 'translate(-50%, 0)' },
       { top: '35%', left: '88%', transform: 'translate(-50%, 0)' },
-      { top: '52%', left: '12%', transform: 'translate(-50%, 0)' },
-      { top: '52%', left: '88%', transform: 'translate(-50%, 0)' },
+      { top: '58%', left: '12%', transform: 'translate(-50%, 0)' },
+      { top: '58%', left: '88%', transform: 'translate(-50%, 0)' },
       { top: '72%', left: '50%', transform: 'translate(-50%, 0)' }
     ];
 
