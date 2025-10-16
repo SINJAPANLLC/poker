@@ -29,13 +29,13 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
       initial={{ rotateY: 180, opacity: 0 }}
       animate={{ rotateY: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      style={{ transformStyle: 'preserve-3d' }}
-      className={`${sizeClasses} rounded-lg shadow-xl overflow-hidden`}
+      className={`${sizeClasses} rounded-lg shadow-xl overflow-hidden bg-white`}
     >
       <img 
         src={getCardImageUrl(card)} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
+        style={{ display: 'block' }}
       />
     </motion.div>
   );
@@ -88,12 +88,13 @@ function OpponentCardComponent({ card, index, total, folded }: { card: Card, ind
         transformOrigin: 'bottom center',
         zIndex: index
       }}
-      className="absolute w-9 h-12 rounded-lg shadow-xl overflow-hidden"
+      className="absolute w-9 h-12 rounded-lg shadow-xl overflow-hidden bg-white"
     >
       <img 
         src={getCardImageUrl(card)} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
+        style={{ display: 'block' }}
       />
     </motion.div>
   );
@@ -124,12 +125,13 @@ function PlayerCardComponent({ card, index, total, folded }: { card: Card, index
         transformOrigin: 'bottom center',
         zIndex: index
       }}
-      className="absolute w-14 h-[76px] rounded-lg shadow-2xl overflow-hidden"
+      className="absolute w-14 h-[76px] rounded-lg shadow-2xl overflow-hidden bg-white"
     >
       <img 
         src={getCardImageUrl(card)} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-contain"
+        style={{ display: 'block' }}
       />
     </motion.div>
   );
