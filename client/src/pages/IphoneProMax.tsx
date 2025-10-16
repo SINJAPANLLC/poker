@@ -7,38 +7,22 @@ import { Slider } from '@/components/ui/slider';
 import { User, Menu, MessageSquare, Coins } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const suitSymbols = {
-  hearts: '♥',
-  diamonds: '♦',
-  clubs: '♣',
-  spades: '♠'
-};
-
-const suitGradients = {
-  hearts: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-  diamonds: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
-  clubs: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-  spades: 'linear-gradient(135deg, #374151 0%, #111827 100%)'
+const getCardImageUrl = (card: Card) => {
+  const rankMap: { [key: string]: string } = {
+    'J': 'jack',
+    'Q': 'queen',
+    'K': 'king',
+    'A': 'ace'
+  };
+  
+  const rank = rankMap[card.rank] || card.rank.toLowerCase();
+  const suit = card.suit.toLowerCase();
+  
+  return `https://raw.githubusercontent.com/hayeah/playing-cards-assets/master/png/${rank}_of_${suit}.png`;
 };
 
 function CardComponent({ card, large = false, medium = false }: { card: Card, large?: boolean, medium?: boolean }) {
   const sizeClasses = large ? "w-16 h-[88px]" : medium ? "w-14 h-[76px]" : "w-9 h-12";
-  const cornerSize = large ? "text-lg" : medium ? "text-base" : "text-xs";
-  const centerSize = large ? "text-3xl" : medium ? "text-xl" : "text-base";
-  const borderWidth = large ? "border-2" : medium ? "border-2" : "border";
-  const topPadding = large ? "top-1" : medium ? "top-0.5" : "top-0.5";
-  const leftPadding = large ? "left-1" : medium ? "left-0.5" : "left-0.5";
-  const bottomPadding = large ? "bottom-1" : medium ? "bottom-0.5" : "bottom-0.5";
-  const rightPadding = large ? "right-1" : medium ? "right-0.5" : "right-0.5";
-  const gradient = suitGradients[card.suit];
-  
-  const gradientStyle = {
-    background: gradient,
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
-  };
   
   return (
     <motion.div 
@@ -46,33 +30,13 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
       animate={{ rotateY: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
       style={{ transformStyle: 'preserve-3d' }}
-      className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
-      {/* 左上 */}
-      <div className={`absolute ${topPadding} ${leftPadding} flex flex-col items-center leading-tight`}>
-        <div className={`${cornerSize} font-bold`} style={gradientStyle}>
-          {card.rank}
-        </div>
-        <div className={`${cornerSize} -mt-0.5`} style={gradientStyle}>
-          {suitSymbols[card.suit]}
-        </div>
-      </div>
-      
-      {/* 右下（回転） */}
-      <div className={`absolute ${bottomPadding} ${rightPadding} flex flex-col items-center leading-tight rotate-180`}>
-        <div className={`${cornerSize} font-bold`} style={gradientStyle}>
-          {card.rank}
-        </div>
-        <div className={`${cornerSize} -mt-0.5`} style={gradientStyle}>
-          {suitSymbols[card.suit]}
-        </div>
-      </div>
-      
-      {/* 中央 */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className={`${centerSize} font-bold`} style={gradientStyle}>
-          {suitSymbols[card.suit]}
-        </div>
-      </div>
+      className={`${sizeClasses} rounded-lg shadow-xl overflow-hidden`}
+    >
+      <img 
+        src={getCardImageUrl(card)} 
+        alt={`${card.rank} of ${card.suit}`}
+        className="w-full h-full object-cover"
+      />
     </motion.div>
   );
 }
@@ -106,16 +70,6 @@ function CardBack({ index, total }: { index: number, total: number }) {
 }
 
 function OpponentCardComponent({ card, index, total, folded }: { card: Card, index: number, total: number, folded?: boolean }) {
-  const gradient = suitGradients[card.suit];
-  
-  const gradientStyle = {
-    background: gradient,
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
-  };
-
   const rotationAngle = total > 1 ? (index - (total - 1) / 2) * 10 : 0;
   const xOffset = total > 1 ? (index - (total - 1) / 2) * 12 : 0;
 
@@ -134,48 +88,18 @@ function OpponentCardComponent({ card, index, total, folded }: { card: Card, ind
         transformOrigin: 'bottom center',
         zIndex: index
       }}
-      className="absolute w-9 h-12"
+      className="absolute w-9 h-12 rounded-lg shadow-xl overflow-hidden"
     >
-      <div className="bg-white rounded-lg shadow-xl w-9 h-12 border border-gray-300 relative">
-        <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-tight">
-          <div className="text-xs font-bold" style={gradientStyle}>
-            {card.rank}
-          </div>
-          <div className="text-xs -mt-0.5" style={gradientStyle}>
-            {suitSymbols[card.suit]}
-          </div>
-        </div>
-        
-        <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-tight rotate-180">
-          <div className="text-xs font-bold" style={gradientStyle}>
-            {card.rank}
-          </div>
-          <div className="text-xs -mt-0.5" style={gradientStyle}>
-            {suitSymbols[card.suit]}
-          </div>
-        </div>
-        
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-base font-bold" style={gradientStyle}>
-            {suitSymbols[card.suit]}
-          </div>
-        </div>
-      </div>
+      <img 
+        src={getCardImageUrl(card)} 
+        alt={`${card.rank} of ${card.suit}`}
+        className="w-full h-full object-cover"
+      />
     </motion.div>
   );
 }
 
 function PlayerCardComponent({ card, index, total, folded }: { card: Card, index: number, total: number, folded?: boolean }) {
-  const gradient = suitGradients[card.suit];
-  
-  const gradientStyle = {
-    background: gradient,
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text',
-    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
-  };
-
   // 扇状の回転角度を計算
   const rotationAngle = total > 1 ? (index - (total - 1) / 2) * 15 : 0;
   const xOffset = total > 1 ? (index - (total - 1) / 2) * 25 : 0;
@@ -200,33 +124,13 @@ function PlayerCardComponent({ card, index, total, folded }: { card: Card, index
         transformOrigin: 'bottom center',
         zIndex: index
       }}
-      className="absolute w-14 h-[76px]"
+      className="absolute w-14 h-[76px] rounded-lg shadow-2xl overflow-hidden"
     >
-      <div className="bg-white rounded-lg shadow-2xl w-14 h-[76px] border-2 border-gray-300 relative">
-        <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-tight">
-          <div className="text-base font-bold" style={gradientStyle}>
-            {card.rank}
-          </div>
-          <div className="text-base -mt-0.5" style={gradientStyle}>
-            {suitSymbols[card.suit]}
-          </div>
-        </div>
-        
-        <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-tight rotate-180">
-          <div className="text-base font-bold" style={gradientStyle}>
-            {card.rank}
-          </div>
-          <div className="text-base -mt-0.5" style={gradientStyle}>
-            {suitSymbols[card.suit]}
-          </div>
-        </div>
-        
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-xl font-bold" style={gradientStyle}>
-            {suitSymbols[card.suit]}
-          </div>
-        </div>
-      </div>
+      <img 
+        src={getCardImageUrl(card)} 
+        alt={`${card.rank} of ${card.suit}`}
+        className="w-full h-full object-cover"
+      />
     </motion.div>
   );
 }
