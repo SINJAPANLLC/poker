@@ -209,7 +209,7 @@ export const IphoneProMax = (): JSX.Element => {
             </div>
           </div>
 
-          <div className="absolute bottom-[18%] left-1/2 -translate-x-1/2 w-full max-w-md px-4">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
             <div className="flex flex-col items-center mb-3">
               <div className="flex items-center gap-2 mb-2">
                 <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''}`}>
