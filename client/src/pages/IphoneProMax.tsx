@@ -286,11 +286,13 @@ export const IphoneProMax = (): JSX.Element => {
                         value={[raiseAmount]}
                         onValueChange={(value) => setRaiseAmount(value[0])}
                         min={10}
-                        max={Math.min(player?.chips || 0, 500)}
+                        max={player?.chips || 0}
                         step={10}
                         className="flex-1"
                       />
-                      <span className="text-white text-sm font-bold min-w-12">{raiseAmount}</span>
+                      <span className="text-white text-sm font-bold min-w-20">
+                        {raiseAmount === player?.chips ? 'オールイン' : raiseAmount}
+                      </span>
                     </div>
                     <div className="flex gap-2 justify-center">
                       <Button
@@ -313,7 +315,7 @@ export const IphoneProMax = (): JSX.Element => {
                         size="sm"
                         className="flex-1"
                       >
-                        レイズ確定
+                        {raiseAmount === player?.chips ? 'オールイン確定' : 'レイズ確定'}
                       </Button>
                     </div>
                   </div>
