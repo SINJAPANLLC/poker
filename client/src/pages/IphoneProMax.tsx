@@ -37,7 +37,7 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
         className="w-full h-full object-contain"
         style={{ 
           display: 'block',
-          imageRendering: 'crisp-edges'
+          imageRendering: '-webkit-optimize-contrast'
         }}
       />
     </motion.div>
@@ -99,7 +99,7 @@ function OpponentCardComponent({ card, index, total, folded }: { card: Card, ind
         className="w-full h-full object-contain"
         style={{ 
           display: 'block',
-          imageRendering: 'crisp-edges'
+          imageRendering: '-webkit-optimize-contrast'
         }}
       />
     </motion.div>
@@ -139,7 +139,7 @@ function PlayerCardComponent({ card, index, total, folded }: { card: Card, index
         className="w-full h-full object-contain"
         style={{ 
           display: 'block',
-          imageRendering: 'crisp-edges'
+          imageRendering: '-webkit-optimize-contrast'
         }}
       />
     </motion.div>
