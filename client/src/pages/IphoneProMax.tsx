@@ -4,7 +4,7 @@ import { type GameState, type Card, type PlayerAction, type User as UserType } f
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { Menu, MessageSquare, History, UserCog, Trophy, Share2, BarChart3, Settings, Book, LogOut, Send, X, User } from 'lucide-react';
+import { Menu, MessageSquare, History, UserCog, Trophy, Share2, BarChart3, Settings, Book, LogOut, Send, X, User, UserCircle } from 'lucide-react';
 import chipIcon from '@assets/chip-icon.png';
 import { motion } from 'framer-motion';
 import { Link, useParams, useLocation } from 'wouter';
@@ -538,6 +538,15 @@ export const IphoneProMax = (): JSX.Element => {
                 >
                   <History className="mr-3 h-5 w-5" />
                   ハンド履歴
+                </Button>
+                <Button
+                  data-testid="menu-profile"
+                  onClick={() => { setShowMenu(false); setLocation('/profile'); }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <UserCircle className="mr-3 h-5 w-5" />
+                  プロフィール編集
                 </Button>
                 <Button
                   data-testid="menu-earnings"
