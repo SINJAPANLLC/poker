@@ -193,12 +193,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   private playAIRounds(game: GameState) {
-    const humanPlayer = game.players.find(p => p.id === '1');
-    const humanFolded = humanPlayer?.folded || false;
-
     while (game.phase !== 'showdown') {
       const activePlayers = game.players.filter(p => !p.folded);
       
+      // 1人だけ残った場合
       if (activePlayers.length === 1) {
         const winner = activePlayers[0];
         const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
@@ -210,57 +208,52 @@ export class DatabaseStorage implements IStorage {
         return;
       }
 
-      const aiPlayers = game.players.filter(p => p.id !== '1' && !p.folded);
-      const needsAction = aiPlayers.some(ai => ai.currentBet < game.currentBet);
+      const currentPlayer = game.players[game.currentPlayerIndex];
       
-      if (!needsAction) {
-        const allMatched = activePlayers.every(p => p.currentBet === game.currentBet);
-        if (allMatched) {
-          if (game.phase === 'river') {
-            this.resolveShowdown(game);
-            return;
-          } else {
-            this.advancePhase(game);
-            if (humanFolded) {
-              continue;
-            } else {
-              return;
-            }
-          }
-        } else {
+      // 人間のターンになったら戻る
+      if (currentPlayer.id === '1') {
+        return;
+      }
+
+      // ベッティングラウンド完了チェック
+      if (this.isBettingRoundComplete(game)) {
+        if (game.phase === 'river') {
+          this.resolveShowdown(game);
           return;
+        } else {
+          this.advancePhase(game);
+          continue;
         }
-      } else {
-        let raiseHappened = false;
-        for (const aiPlayer of aiPlayers) {
-          if (aiPlayer.currentBet < game.currentBet && !aiPlayer.folded) {
-            const aiAction = this.getAIAction(game, aiPlayer);
-            this.executeAction(game, aiPlayer, aiAction.action, aiAction.raiseAmount);
-            
-            const activeAfterAI = game.players.filter(p => !p.folded);
-            if (activeAfterAI.length === 1) {
-              const winner = activeAfterAI[0];
-              const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
-              const netPot = game.pot - rake;
-              winner.chips += netPot;
-              game.pot = 0;
-              game.winnerId = winner.id;
-              game.phase = 'showdown';
-              return;
-            }
-            
-            if (aiAction.action === 'raise') {
-              raiseHappened = true;
-              break;
-            }
-          }
-        }
+      }
+
+      // AIのアクション実行
+      if (!currentPlayer.folded) {
+        const aiAction = this.getAIAction(game, currentPlayer);
+        this.executeAction(game, currentPlayer, aiAction.action, aiAction.raiseAmount);
         
-        if (!raiseHappened && !humanFolded) {
+        // アクション後に再度1人チェック
+        const activeAfterAction = game.players.filter(p => !p.folded);
+        if (activeAfterAction.length === 1) {
+          const winner = activeAfterAction[0];
+          const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
+          const netPot = game.pot - rake;
+          winner.chips += netPot;
+          game.pot = 0;
+          game.winnerId = winner.id;
+          game.phase = 'showdown';
           return;
         }
       }
+      
+      // 次のプレイヤーへ
+      game.currentPlayerIndex = this.getNextActivePlayerIndex(game, game.currentPlayerIndex);
     }
+  }
+
+  private isBettingRoundComplete(game: GameState): boolean {
+    const activePlayers = game.players.filter(p => !p.folded);
+    // 全てのアクティブプレイヤーが同じベット額かチェック
+    return activePlayers.every(p => p.currentBet === game.currentBet);
   }
 
   private executeAction(game: GameState, player: Player, action: PlayerAction, raiseAmount?: number) {
