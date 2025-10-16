@@ -21,10 +21,14 @@ const suitGradients = {
 };
 
 function CardComponent({ card, large = false, medium = false }: { card: Card, large?: boolean, medium?: boolean }) {
-  const sizeClasses = large ? "w-14 h-20" : medium ? "w-11 h-[60px]" : "w-9 h-12";
-  const cornerSize = large ? "text-lg" : medium ? "text-base" : "text-sm";
-  const centerSize = large ? "text-3xl" : medium ? "text-xl" : "text-lg";
+  const sizeClasses = large ? "w-16 h-[88px]" : medium ? "w-14 h-[76px]" : "w-9 h-12";
+  const cornerSize = large ? "text-base" : medium ? "text-sm" : "text-[10px]";
+  const centerSize = large ? "text-3xl" : medium ? "text-xl" : "text-base";
   const borderWidth = large ? "border-2" : medium ? "border-2" : "border";
+  const topPadding = large ? "top-1" : medium ? "top-0.5" : "top-0.5";
+  const leftPadding = large ? "left-1" : medium ? "left-0.5" : "left-0.5";
+  const bottomPadding = large ? "bottom-1" : medium ? "bottom-0.5" : "bottom-0.5";
+  const rightPadding = large ? "right-1" : medium ? "right-0.5" : "right-0.5";
   const gradient = suitGradients[card.suit];
   
   const gradientStyle = {
@@ -37,21 +41,21 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
   return (
     <div className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
       {/* 左上 */}
-      <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-none">
+      <div className={`absolute ${topPadding} ${leftPadding} flex flex-col items-center leading-tight`}>
         <div className={`${cornerSize} font-bold`} style={gradientStyle}>
           {card.rank}
         </div>
-        <div className={`${cornerSize}`} style={gradientStyle}>
+        <div className={`${cornerSize} -mt-0.5`} style={gradientStyle}>
           {suitSymbols[card.suit]}
         </div>
       </div>
       
       {/* 右下（回転） */}
-      <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-none rotate-180">
+      <div className={`absolute ${bottomPadding} ${rightPadding} flex flex-col items-center leading-tight rotate-180`}>
         <div className={`${cornerSize} font-bold`} style={gradientStyle}>
           {card.rank}
         </div>
-        <div className={`${cornerSize}`} style={gradientStyle}>
+        <div className={`${cornerSize} -mt-0.5`} style={gradientStyle}>
           {suitSymbols[card.suit]}
         </div>
       </div>
