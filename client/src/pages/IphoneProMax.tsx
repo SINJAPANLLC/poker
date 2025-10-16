@@ -157,6 +157,14 @@ export const IphoneProMax = (): JSX.Element => {
         </div>
       ) : game && (
         <>
+          <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white text-center bg-black/50 px-4 py-1 rounded-lg">
+            {game.phase === 'betting' && 'プリフロップ'}
+            {game.phase === 'flop' && 'フロップ'}
+            {game.phase === 'turn' && 'ターン'}
+            {game.phase === 'river' && 'リバー'}
+            {game.phase === 'showdown' && 'ショーダウン'}
+          </div>
+
           {opponents.map((opp, idx) => {
             const position = getPlayerPosition(idx, opponents.length);
             return (
@@ -198,14 +206,6 @@ export const IphoneProMax = (): JSX.Element => {
             
             <div className="bg-black/70 text-white px-6 py-2 rounded-full text-xl font-bold">
               ポット: {game.pot}
-            </div>
-
-            <div className="text-white text-center bg-black/50 px-4 py-1 rounded-lg">
-              {game.phase === 'betting' && 'プリフロップ'}
-              {game.phase === 'flop' && 'フロップ'}
-              {game.phase === 'turn' && 'ターン'}
-              {game.phase === 'river' && 'リバー'}
-              {game.phase === 'showdown' && 'ショーダウン'}
             </div>
           </div>
 
