@@ -76,17 +76,90 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
   );
 }
 
-function CardBack() {
+function CardBack({ index, total }: { index: number, total: number }) {
+  const rotationAngle = total > 1 ? (index - (total - 1) / 2) * 10 : 0;
+  const xOffset = total > 1 ? (index - (total - 1) / 2) * 12 : 0;
+
   return (
     <motion.div 
       initial={{ opacity: 0, scale: 0.8, y: -20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="bg-gradient-to-br from-blue-500 to-blue-700 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-blue-800 relative overflow-hidden">
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
+        y: 0,
+        rotate: rotationAngle,
+        x: xOffset
+      }}
+      transition={{ duration: 0.4, ease: "easeOut", delay: index * 0.05 }}
+      style={{ 
+        transformOrigin: 'bottom center',
+        zIndex: index
+      }}
+      className="absolute bg-gradient-to-br from-blue-500 to-blue-700 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-blue-800 overflow-hidden">
       <div className="absolute inset-0 opacity-30">
         <div className="absolute inset-1 border border-white rounded"></div>
       </div>
       <div className="text-white text-sm font-bold opacity-50">♠</div>
+    </motion.div>
+  );
+}
+
+function OpponentCardComponent({ card, index, total }: { card: Card, index: number, total: number }) {
+  const gradient = suitGradients[card.suit];
+  
+  const gradientStyle = {
+    background: gradient,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
+  };
+
+  const rotationAngle = total > 1 ? (index - (total - 1) / 2) * 10 : 0;
+  const xOffset = total > 1 ? (index - (total - 1) / 2) * 12 : 0;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8, y: -20 }}
+      animate={{ 
+        opacity: 1, 
+        scale: 1, 
+        y: 0,
+        rotate: rotationAngle,
+        x: xOffset
+      }}
+      transition={{ duration: 0.4, ease: "easeOut", delay: index * 0.05 }}
+      style={{ 
+        transformOrigin: 'bottom center',
+        zIndex: index
+      }}
+      className="absolute w-9 h-12"
+    >
+      <div className="bg-white rounded-lg shadow-xl w-9 h-12 border border-gray-300 relative">
+        <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-tight">
+          <div className="text-xs font-bold" style={gradientStyle}>
+            {card.rank}
+          </div>
+          <div className="text-xs -mt-0.5" style={gradientStyle}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+        
+        <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-tight rotate-180">
+          <div className="text-xs font-bold" style={gradientStyle}>
+            {card.rank}
+          </div>
+          <div className="text-xs -mt-0.5" style={gradientStyle}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+        
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-base font-bold" style={gradientStyle}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -309,16 +382,15 @@ export const IphoneProMax = (): JSX.Element => {
                     </div>
                   )}
                   {opp.hand.length > 0 && !opp.folded && (
-                    <div className="flex gap-0.5">
+                    <div className="relative w-16 h-11">
                       {game.phase === 'showdown' ? (
                         opp.hand.map((card, i) => (
-                          <CardComponent key={i} card={card} />
+                          <OpponentCardComponent key={i} card={card} index={i} total={opp.hand.length} />
                         ))
                       ) : (
-                        <>
-                          <CardBack />
-                          <CardBack />
-                        </>
+                        opp.hand.map((_, i) => (
+                          <CardBack key={i} index={i} total={opp.hand.length} />
+                        ))
                       )}
                     </div>
                   )}
