@@ -280,7 +280,13 @@ export const IphoneProMax = (): JSX.Element => {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <div className="flex items-center justify-center gap-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex flex-col items-center gap-2">
+                        <span className="text-white text-xs">額:</span>
+                        <span className="text-white text-lg font-bold">
+                          {raiseAmount === player?.chips ? 'オールイン' : raiseAmount}
+                        </span>
+                      </div>
                       <Slider
                         value={[raiseAmount]}
                         onValueChange={(value) => setRaiseAmount(value[0])}
@@ -290,12 +296,6 @@ export const IphoneProMax = (): JSX.Element => {
                         orientation="vertical"
                         className="h-32"
                       />
-                      <div className="flex flex-col items-center gap-2">
-                        <span className="text-white text-xs">額:</span>
-                        <span className="text-white text-lg font-bold">
-                          {raiseAmount === player?.chips ? 'オールイン' : raiseAmount}
-                        </span>
-                      </div>
                     </div>
                     <div className="flex gap-2 justify-center">
                       <Button
