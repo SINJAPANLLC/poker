@@ -40,12 +40,29 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
   
   return (
     <div className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
-      {/* 中央 */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-        <div className={`${centerSize} font-bold`} style={gradientStyle}>
+      {/* 左上 */}
+      <div className={`absolute ${topPadding} ${leftPadding} flex flex-col items-center leading-tight`}>
+        <div className={`${cornerSize} font-bold`} style={gradientStyle}>
           {card.rank}
         </div>
-        <div className={`${centerSize}`} style={gradientStyle}>
+        <div className={`${cornerSize} -mt-0.5`} style={gradientStyle}>
+          {suitSymbols[card.suit]}
+        </div>
+      </div>
+      
+      {/* 右下（回転） */}
+      <div className={`absolute ${bottomPadding} ${rightPadding} flex flex-col items-center leading-tight rotate-180`}>
+        <div className={`${cornerSize} font-bold`} style={gradientStyle}>
+          {card.rank}
+        </div>
+        <div className={`${cornerSize} -mt-0.5`} style={gradientStyle}>
+          {suitSymbols[card.suit]}
+        </div>
+      </div>
+      
+      {/* 中央 */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className={`${centerSize} font-bold`} style={gradientStyle}>
           {suitSymbols[card.suit]}
         </div>
       </div>
