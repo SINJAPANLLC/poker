@@ -1,10 +1,10 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
-import { type GameState, type Card, type PlayerAction } from '@shared/schema';
+import { type GameState, type Card, type PlayerAction, type User as UserType } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { User, Menu, MessageSquare, History } from 'lucide-react';
+import { User, Menu, MessageSquare, History, UserCog } from 'lucide-react';
 import chipIcon from '@assets/chip-icon.png';
 import { motion } from 'framer-motion';
 import { Link, useParams } from 'wouter';
@@ -171,9 +171,16 @@ export const IphoneProMax = (): JSX.Element => {
     }
   });
 
+  const userId = localStorage.getItem('userId');
+
   const { data: game, isLoading } = useQuery<GameState>({
     queryKey: ['/api/game', gameId],
     enabled: !!gameId
+  });
+
+  const { data: currentUser } = useQuery<UserType>({
+    queryKey: ['/api/user', userId],
+    enabled: !!userId,
   });
 
   const actionMutation = useMutation({
@@ -472,6 +479,17 @@ export const IphoneProMax = (): JSX.Element => {
             </Button>
           </Link>
 
+          <Link href="/profile">
+            <Button
+              data-testid="button-profile"
+              variant="ghost"
+              size="icon"
+              className="absolute top-16 left-4 z-10 bg-gradient-to-br from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white"
+            >
+              <UserCog className="h-6 w-6" />
+            </Button>
+          </Link>
+
           <Button
             data-testid="button-chat"
             variant="ghost"
@@ -521,7 +539,7 @@ export const IphoneProMax = (): JSX.Element => {
                       BB
                     </div>
                   )}
-                  {opp.hand.length > 0 && (
+                  {opp.hand.length > 0 && !opp.folded && (
                     <div className="relative w-16 h-11">
                       {game.phase === 'showdown' ? (
                         opp.hand.map((card, i) => (
@@ -602,9 +620,13 @@ export const IphoneProMax = (): JSX.Element => {
                       : {}
                   }
                   transition={{ duration: 1.5, repeat: Infinity }}
-                  className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}
+                  className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl overflow-hidden ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}
                 >
-                  <User className="w-8 h-8 text-white" />
+                  {currentUser?.avatar ? (
+                    <img src={currentUser.avatar} alt="avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <User className="w-8 h-8 text-white" />
+                  )}
                 </motion.div>
                 {game.phase === 'showdown' && game.winnerId === '1' && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-sm font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-lg z-20">
@@ -636,7 +658,7 @@ export const IphoneProMax = (): JSX.Element => {
               </div>
               
               <div className="bg-black/70 text-white px-4 py-2 rounded-lg text-center">
-                <div className="text-sm font-semibold">あなた</div>
+                <div className="text-sm font-semibold">{currentUser?.displayName || currentUser?.username || 'あなた'}</div>
                 <div className="text-xs flex items-center justify-center gap-3">
                   <span className="flex items-center gap-1">
                     <img src={chipIcon} alt="chip" className="w-4 h-4" />

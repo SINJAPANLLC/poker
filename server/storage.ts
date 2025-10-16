@@ -8,6 +8,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserChips(id: string, chips: number): Promise<User>;
+  updateUserProfile(id: string, displayName?: string | null, avatar?: string | null): Promise<User>;
   
   createGame(playerCount?: number, userId?: string): Promise<GameState>;
   getGame(id: string): Promise<GameState | undefined>;
@@ -39,6 +40,20 @@ export class DatabaseStorage implements IStorage {
     const [user] = await db
       .update(users)
       .set({ chips })
+      .where(eq(users.id, id))
+      .returning();
+    if (!user) throw new Error('User not found');
+    return user;
+  }
+
+  async updateUserProfile(id: string, displayName?: string | null, avatar?: string | null): Promise<User> {
+    const updateData: { displayName?: string | null; avatar?: string | null } = {};
+    if (displayName !== undefined) updateData.displayName = displayName;
+    if (avatar !== undefined) updateData.avatar = avatar;
+
+    const [user] = await db
+      .update(users)
+      .set(updateData)
       .where(eq(users.id, id))
       .returning();
     if (!user) throw new Error('User not found');

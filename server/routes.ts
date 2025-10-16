@@ -101,7 +101,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: 'ユーザーが見つかりません' });
       }
-      res.json({ id: user.id, username: user.username, chips: user.chips });
+      res.json({ id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, chips: user.chips });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -112,6 +112,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { chips } = z.object({ chips: z.number() }).parse(req.body);
       const user = await storage.updateUserChips(req.params.id, chips);
       res.json({ id: user.id, username: user.username, chips: user.chips });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch('/api/user/:id/profile', async (req, res) => {
+    try {
+      const { displayName, avatar } = z.object({ 
+        displayName: z.string().nullable().optional(),
+        avatar: z.string().nullable().optional()
+      }).parse(req.body);
+      const user = await storage.updateUserProfile(req.params.id, displayName, avatar);
+      res.json({ id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, chips: user.chips });
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }

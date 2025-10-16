@@ -8,6 +8,8 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   chips: integer("chips").notNull().default(1000),
+  displayName: text("display_name"),
+  avatar: text("avatar"),
 });
 
 export const games = pgTable("games", {
