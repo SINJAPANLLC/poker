@@ -4,10 +4,12 @@ import { type GameState, type Card, type PlayerAction, type User as UserType } f
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { User, Menu, MessageSquare, History, UserCog } from 'lucide-react';
+import { Menu, MessageSquare, History, UserCog, Trophy, Share2, BarChart3, Settings, Book, LogOut, Send, X, User } from 'lucide-react';
 import chipIcon from '@assets/chip-icon.png';
 import { motion } from 'framer-motion';
-import { Link, useParams } from 'wouter';
+import { Link, useParams, useLocation } from 'wouter';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
 
 const getCardImageUrl = (card: Card) => {
   const rankMap: { [key: string]: string } = {
@@ -158,6 +160,12 @@ export const IphoneProMax = (): JSX.Element => {
   const [chipIdCounter, setChipIdCounter] = useState(0);
   const [showConfetti, setShowConfetti] = useState(false);
   const [displayPot, setDisplayPot] = useState(0);
+  const [showMenu, setShowMenu] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [chatMessage, setChatMessage] = useState('');
+  const [chatMessages, setChatMessages] = useState<Array<{ id: number; text: string; sender: string; time: string }>>([]);
+  
+  const [, setLocation] = useLocation();
 
   const createGameMutation = useMutation({
     mutationFn: async (count: number) => {
@@ -468,36 +476,177 @@ export const IphoneProMax = (): JSX.Element => {
             </div>
           )}
           
-          <Link href="/history">
-            <Button
-              data-testid="button-history"
-              variant="ghost"
-              size="icon"
-              className="absolute top-4 left-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
-            >
-              <History className="h-6 w-6" />
-            </Button>
-          </Link>
+          <Sheet open={showMenu} onOpenChange={setShowMenu}>
+            <SheetTrigger asChild>
+              <Button
+                data-testid="button-menu"
+                variant="ghost"
+                size="icon"
+                className="absolute top-4 left-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
+              >
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 bg-gradient-to-br from-slate-900 to-slate-800 text-white border-slate-700">
+              <SheetHeader>
+                <SheetTitle className="text-white text-xl">メニュー</SheetTitle>
+              </SheetHeader>
+              <div className="mt-6 space-y-2">
+                <Button
+                  data-testid="menu-hand-history"
+                  onClick={() => { setShowMenu(false); setLocation('/history'); }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <History className="mr-3 h-5 w-5" />
+                  ハンド履歴
+                </Button>
+                <Button
+                  data-testid="menu-earnings"
+                  onClick={() => { setShowMenu(false); }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <Trophy className="mr-3 h-5 w-5" />
+                  獲得金額
+                </Button>
+                <Button
+                  data-testid="menu-share"
+                  onClick={() => { 
+                    setShowMenu(false);
+                    if (navigator.share) {
+                      navigator.share({
+                        title: 'Poker in Japan',
+                        text: 'テキサスホールデムポーカーをプレイしよう！',
+                        url: window.location.href
+                      });
+                    }
+                  }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <Share2 className="mr-3 h-5 w-5" />
+                  シェア
+                </Button>
+                <Button
+                  data-testid="menu-stats"
+                  onClick={() => { setShowMenu(false); }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <BarChart3 className="mr-3 h-5 w-5" />
+                  統計
+                </Button>
+                <Button
+                  data-testid="menu-settings"
+                  onClick={() => { setShowMenu(false); setLocation('/profile'); }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <Settings className="mr-3 h-5 w-5" />
+                  設定
+                </Button>
+                <Button
+                  data-testid="menu-rules"
+                  onClick={() => { setShowMenu(false); }}
+                  variant="ghost"
+                  className="w-full justify-start text-white hover:bg-white/10"
+                >
+                  <Book className="mr-3 h-5 w-5" />
+                  ゲームルール
+                </Button>
+                <div className="pt-4 border-t border-slate-700">
+                  <Button
+                    data-testid="menu-logout"
+                    onClick={() => { 
+                      localStorage.removeItem('userId');
+                      setLocation('/login');
+                    }}
+                    variant="ghost"
+                    className="w-full justify-start text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                  >
+                    <LogOut className="mr-3 h-5 w-5" />
+                    ログアウト
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
 
-          <Link href="/profile">
-            <Button
-              data-testid="button-profile"
-              variant="ghost"
-              size="icon"
-              className="absolute top-16 left-4 z-10 bg-gradient-to-br from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 text-white"
-            >
-              <UserCog className="h-6 w-6" />
-            </Button>
-          </Link>
-
-          <Button
-            data-testid="button-chat"
-            variant="ghost"
-            size="icon"
-            className="absolute top-4 right-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
-          >
-            <MessageSquare className="h-6 w-6" />
-          </Button>
+          <Sheet open={showChat} onOpenChange={setShowChat}>
+            <SheetTrigger asChild>
+              <Button
+                data-testid="button-chat"
+                variant="ghost"
+                size="icon"
+                className="absolute top-4 right-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
+              >
+                <MessageSquare className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-80 bg-gradient-to-br from-slate-900 to-slate-800 text-white border-slate-700 flex flex-col">
+              <SheetHeader>
+                <SheetTitle className="text-white text-xl">チャット</SheetTitle>
+              </SheetHeader>
+              <div className="flex-1 overflow-y-auto mt-4 space-y-3 pr-2">
+                {chatMessages.length === 0 ? (
+                  <div className="text-slate-400 text-center py-8">
+                    メッセージはまだありません
+                  </div>
+                ) : (
+                  chatMessages.map((msg) => (
+                    <div key={msg.id} className="bg-slate-800/50 rounded-lg p-3">
+                      <div className="flex justify-between items-start mb-1">
+                        <span className="font-semibold text-blue-400">{msg.sender}</span>
+                        <span className="text-xs text-slate-500">{msg.time}</span>
+                      </div>
+                      <p className="text-sm">{msg.text}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="mt-4 flex gap-2">
+                <Input
+                  data-testid="input-chat-message"
+                  placeholder="メッセージを入力..."
+                  value={chatMessage}
+                  onChange={(e) => setChatMessage(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && chatMessage.trim()) {
+                      const now = new Date();
+                      setChatMessages([...chatMessages, {
+                        id: Date.now(),
+                        text: chatMessage,
+                        sender: currentUser?.displayName || currentUser?.username || 'あなた',
+                        time: `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`
+                      }]);
+                      setChatMessage('');
+                    }
+                  }}
+                  className="flex-1 bg-slate-800 border-slate-600 text-white placeholder:text-slate-500"
+                />
+                <Button
+                  data-testid="button-send-chat"
+                  onClick={() => {
+                    if (chatMessage.trim()) {
+                      const now = new Date();
+                      setChatMessages([...chatMessages, {
+                        id: Date.now(),
+                        text: chatMessage,
+                        sender: currentUser?.displayName || currentUser?.username || 'あなた',
+                        time: `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`
+                      }]);
+                      setChatMessage('');
+                    }
+                  }}
+                  size="icon"
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
 
           <div className="absolute top-2 left-1/2 -translate-x-1/2 text-white text-center bg-black/50 px-4 py-1 rounded-lg">
             {game.phase === 'betting' && 'プリフロップ'}
