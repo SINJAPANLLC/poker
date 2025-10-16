@@ -176,6 +176,8 @@ export class MemStorage implements IStorage {
   }
 
   private executeAction(game: GameState, player: Player, action: PlayerAction, raiseAmount?: number) {
+    player.lastAction = action;
+    
     switch (action) {
       case 'fold':
         player.folded = true;

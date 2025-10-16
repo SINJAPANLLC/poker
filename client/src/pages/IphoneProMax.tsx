@@ -230,7 +230,7 @@ export const IphoneProMax = (): JSX.Element => {
                 className="absolute flex flex-col items-center"
                 style={position}
               >
-                <div className="flex items-center gap-1 mb-1">
+                <div className="flex items-center gap-1 mb-1 relative">
                   <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''}`}>
                     <User className="w-6 h-6 text-white" />
                   </div>
@@ -238,6 +238,12 @@ export const IphoneProMax = (): JSX.Element => {
                     <div className="flex gap-0.5">
                       <CardBack />
                       <CardBack />
+                    </div>
+                  )}
+                  {opp.currentBet > 0 && !opp.folded && (
+                    <div className="absolute -top-2 -right-2 bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold border-2 border-blue-400 flex items-center gap-0.5 shadow-lg z-10">
+                      <Coins className="w-2 h-2" />
+                      {opp.currentBet}
                     </div>
                   )}
                 </div>
@@ -248,8 +254,18 @@ export const IphoneProMax = (): JSX.Element => {
                     <span>チップ: {opp.chips}</span>
                   </div>
                 </div>
-                {opp.folded && (
-                  <div className="text-red-500 text-xs font-bold mt-1">フォールド</div>
+                {opp.lastAction && (
+                  <div className={`text-xs font-bold mt-1 px-2 py-0.5 rounded ${
+                    opp.lastAction === 'fold' ? 'bg-red-500 text-white' :
+                    opp.lastAction === 'raise' ? 'bg-yellow-500 text-white' :
+                    opp.lastAction === 'call' ? 'bg-blue-500 text-white' :
+                    'bg-green-500 text-white'
+                  }`}>
+                    {opp.lastAction === 'fold' ? 'フォールド' :
+                     opp.lastAction === 'raise' ? 'レイズ' :
+                     opp.lastAction === 'call' ? 'コール' :
+                     'チェック'}
+                  </div>
                 )}
               </div>
             );

@@ -36,6 +36,7 @@ export interface Player {
   currentBet: number;
   folded: boolean;
   isDealer: boolean;
+  lastAction?: PlayerAction;
 }
 
 export interface GameState {
