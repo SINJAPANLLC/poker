@@ -64,7 +64,11 @@ export class DatabaseStorage implements IStorage {
     const id = randomUUID();
     const count = Math.min(Math.max(playerCount, 2), 9);
     
-    let userChips = 1000;
+    const smallBlind = 50;
+    const bigBlind = 100;
+    const initialStack = 10000;
+    
+    let userChips = initialStack;
     if (userId) {
       const user = await this.getUser(userId);
       if (user) {
@@ -81,7 +85,7 @@ export class DatabaseStorage implements IStorage {
       players.push({
         id: String(i + 1),
         name: i === 0 ? 'あなた' : `AI ${i}`,
-        chips: i === 0 ? userChips : 1000,
+        chips: i === 0 ? userChips : initialStack,
         hand: [],
         currentBet: 0,
         folded: false,
@@ -100,8 +104,26 @@ export class DatabaseStorage implements IStorage {
       phase: 'betting',
       deck: this.createDeck(),
       currentPlayerIndex: 0,
-      userId
+      userId,
+      smallBlind,
+      bigBlind,
+      rakePercentage: 5,
+      rakeCap: 200
     };
+    
+    const sbPlayer = players[sbIndex];
+    const bbPlayer = players[bbIndex];
+    
+    const sbAmount = Math.min(smallBlind, sbPlayer.chips);
+    sbPlayer.chips -= sbAmount;
+    sbPlayer.currentBet = sbAmount;
+    game.pot += sbAmount;
+    
+    const bbAmount = Math.min(bigBlind, bbPlayer.chips);
+    bbPlayer.chips -= bbAmount;
+    bbPlayer.currentBet = bbAmount;
+    game.pot += bbAmount;
+    game.currentBet = bbAmount;
     
     this.dealCards(game);
     

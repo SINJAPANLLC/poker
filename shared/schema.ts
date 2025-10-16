@@ -78,4 +78,8 @@ export interface GameState {
   winnerId?: string;
   winnerHand?: string;
   userId?: string;
+  smallBlind: number;
+  bigBlind: number;
+  rakePercentage: number;
+  rakeCap: number;
 }
