@@ -43,7 +43,7 @@ export class MemStorage implements IStorage {
     const count = Math.min(Math.max(playerCount, 2), 9);
     
     const players: Player[] = [];
-    const dealerIndex = 0;
+    const dealerIndex = Math.floor(Math.random() * count);
     const sbIndex = (dealerIndex + 1) % count;
     const bbIndex = (dealerIndex + 2) % count;
     
