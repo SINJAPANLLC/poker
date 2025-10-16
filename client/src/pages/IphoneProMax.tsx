@@ -283,8 +283,8 @@ export const IphoneProMax = (): JSX.Element => {
               </div>
             )}
             
-            <div className="bg-black/70 text-white px-6 py-2 rounded-full text-xl font-bold flex items-center gap-2">
-              <Coins className="w-5 h-5 text-yellow-400" />
+            <div className="bg-black/70 text-white px-4 py-1.5 rounded-full text-base font-bold flex items-center gap-2">
+              <Coins className="w-4 h-4 text-yellow-400" />
               <span>ポット: {game.pot}</span>
             </div>
           </div>
