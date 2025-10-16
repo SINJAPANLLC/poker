@@ -632,7 +632,7 @@ export const IphoneProMax = (): JSX.Element => {
                         onClick={() => handleAction('call')}
                         disabled={actionMutation.isPending}
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 bg-gradient-to-r from-green-600 to-green-800 hover:from-green-700 hover:to-green-900 text-white"
                       >
                         コール
                       </Button>
