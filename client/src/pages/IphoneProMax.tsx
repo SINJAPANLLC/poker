@@ -157,7 +157,7 @@ export const IphoneProMax = (): JSX.Element => {
         </div>
       ) : game && (
         <>
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white text-center bg-black/50 px-4 py-1 rounded-lg">
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 text-white text-center bg-black/50 px-4 py-1 rounded-lg">
             {game.phase === 'betting' && 'プリフロップ'}
             {game.phase === 'flop' && 'フロップ'}
             {game.phase === 'turn' && 'ターン'}
