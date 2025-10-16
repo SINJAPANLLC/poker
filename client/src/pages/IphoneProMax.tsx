@@ -91,6 +91,90 @@ function CardBack() {
   );
 }
 
+function PlayerCardComponent({ card }: { card: Card }) {
+  const [isDragging, setIsDragging] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
+  
+  const gradient = suitGradients[card.suit];
+  
+  const gradientStyle = {
+    background: gradient,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text',
+    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
+  };
+
+  return (
+    <motion.div
+      drag="y"
+      dragConstraints={{ top: -100, bottom: 0 }}
+      dragElastic={0.2}
+      onDragStart={() => setIsDragging(true)}
+      onDrag={(_, info) => {
+        if (info.offset.y < -30) {
+          setIsRevealed(true);
+        }
+      }}
+      onDragEnd={(_, info) => {
+        setIsDragging(false);
+        if (info.offset.y > -30) {
+          setIsRevealed(false);
+        }
+      }}
+      animate={{ 
+        y: isRevealed ? -50 : 0,
+        rotateX: isRevealed ? 0 : 15
+      }}
+      initial={{ opacity: 0, y: 100 }}
+      style={{ 
+        perspective: 1000,
+        transformStyle: 'preserve-3d'
+      }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 300, 
+        damping: 30,
+        opacity: { duration: 0.5 }
+      }}
+      whileInView={{ opacity: 1, y: 0 }}
+      className="w-14 h-[76px] relative cursor-grab active:cursor-grabbing"
+    >
+      <div className={`bg-white rounded-lg shadow-xl w-14 h-[76px] border-2 border-gray-300 relative transition-transform duration-300 ${isRevealed ? 'scale-110' : ''}`}>
+        <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-tight">
+          <div className="text-base font-bold" style={gradientStyle}>
+            {card.rank}
+          </div>
+          <div className="text-base -mt-0.5" style={gradientStyle}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+        
+        <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-tight rotate-180">
+          <div className="text-base font-bold" style={gradientStyle}>
+            {card.rank}
+          </div>
+          <div className="text-base -mt-0.5" style={gradientStyle}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+        
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-xl font-bold" style={gradientStyle}>
+            {suitSymbols[card.suit]}
+          </div>
+        </div>
+      </div>
+      
+      {!isRevealed && !isDragging && (
+        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-white text-[10px] opacity-70 whitespace-nowrap">
+          ↑ スワイプ
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 export const IphoneProMax = (): JSX.Element => {
   const [gameId, setGameId] = useState<string | null>(null);
   const [raiseAmount, setRaiseAmount] = useState(50);
@@ -332,7 +416,7 @@ export const IphoneProMax = (): JSX.Element => {
                 {player && player.hand.length > 0 && (
                   <div className="flex gap-2">
                     {player.hand.map((card, i) => (
-                      <CardComponent key={i} card={card} medium={true} />
+                      <PlayerCardComponent key={i} card={card} />
                     ))}
                   </div>
                 )}
