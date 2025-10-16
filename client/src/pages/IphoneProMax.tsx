@@ -720,12 +720,9 @@ export const IphoneProMax = (): JSX.Element => {
                 ) : (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-4">
-                      <div className="flex flex-col items-center gap-2">
-                        <span className="text-white text-xs flex items-center gap-1">
-                          <img src={chipIcon} alt="chip" className="w-4 h-4" />
-                          額:
-                        </span>
-                        <span className="text-white text-lg font-bold">
+                      <div className="flex items-center gap-3">
+                        <img src={chipIcon} alt="chip" className="w-10 h-10" />
+                        <span className="text-white text-3xl font-bold">
                           {raiseAmount === player?.chips ? 'オールイン' : raiseAmount}
                         </span>
                       </div>
@@ -758,7 +755,7 @@ export const IphoneProMax = (): JSX.Element => {
                         }}
                         disabled={actionMutation.isPending}
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 bg-gradient-to-r from-yellow-500 to-yellow-700 hover:from-yellow-600 hover:to-yellow-800 text-white"
                       >
                         {raiseAmount === player?.chips ? 'オールイン確定' : 'レイズ確定'}
                       </Button>
