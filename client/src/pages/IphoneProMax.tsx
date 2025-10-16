@@ -21,25 +21,39 @@ const suitColors = {
 };
 
 function CardComponent({ card, large = false }: { card: Card, large?: boolean }) {
-  if (large) {
-    return (
-      <div className="bg-white rounded-lg shadow-lg p-1.5 w-12 h-16 flex flex-col items-center justify-center border-2 border-gray-300">
-        <div className={`text-lg font-bold ${suitColors[card.suit]}`}>
+  const isLarge = large;
+  const sizeClasses = isLarge ? "w-12 h-16" : "w-9 h-12";
+  const cornerSize = isLarge ? "text-xs" : "text-[9px]";
+  const centerSize = isLarge ? "text-2xl" : "text-lg";
+  const padding = isLarge ? "p-1" : "p-0.5";
+  
+  return (
+    <div className={`bg-white rounded shadow-xl ${sizeClasses} ${padding} border border-gray-400 relative`}>
+      {/* 左上のランクと記号 */}
+      <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-none">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
           {card.rank}
         </div>
-        <div className={`text-lg ${suitColors[card.suit]}`}>
+        <div className={`${cornerSize} ${suitColors[card.suit]} -mt-0.5`}>
           {suitSymbols[card.suit]}
         </div>
       </div>
-    );
-  }
-  return (
-    <div className="bg-white rounded shadow-lg p-1 w-9 h-12 flex flex-col items-center justify-center border border-gray-300">
-      <div className={`text-sm font-bold ${suitColors[card.suit]}`}>
-        {card.rank}
+      
+      {/* 右下のランクと記号（反転） */}
+      <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-none rotate-180">
+        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
+          {card.rank}
+        </div>
+        <div className={`${cornerSize} ${suitColors[card.suit]} -mt-0.5`}>
+          {suitSymbols[card.suit]}
+        </div>
       </div>
-      <div className={`text-sm ${suitColors[card.suit]}`}>
-        {suitSymbols[card.suit]}
+      
+      {/* 中央の記号 */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className={`${centerSize} ${suitColors[card.suit]}`}>
+          {suitSymbols[card.suit]}
+        </div>
       </div>
     </div>
   );
