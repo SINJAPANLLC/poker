@@ -34,8 +34,11 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
       <img 
         src={getCardImageUrl(card)} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-contain"
-        style={{ display: 'block' }}
+        className="w-full h-full object-cover"
+        style={{ 
+          display: 'block',
+          imageRendering: 'crisp-edges'
+        }}
       />
     </motion.div>
   );
@@ -93,8 +96,11 @@ function OpponentCardComponent({ card, index, total, folded }: { card: Card, ind
       <img 
         src={getCardImageUrl(card)} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-contain"
-        style={{ display: 'block' }}
+        className="w-full h-full object-cover"
+        style={{ 
+          display: 'block',
+          imageRendering: 'crisp-edges'
+        }}
       />
     </motion.div>
   );
@@ -130,8 +136,11 @@ function PlayerCardComponent({ card, index, total, folded }: { card: Card, index
       <img 
         src={getCardImageUrl(card)} 
         alt={`${card.rank} of ${card.suit}`}
-        className="w-full h-full object-contain"
-        style={{ display: 'block' }}
+        className="w-full h-full object-cover"
+        style={{ 
+          display: 'block',
+          imageRendering: 'crisp-edges'
+        }}
       />
     </motion.div>
   );
