@@ -2,6 +2,8 @@
 
 This is a Texas Hold'em poker game application built with a modern full-stack architecture. The application provides a web-based poker game interface where players can participate in poker hands with betting actions (fold, call, raise, check). The system manages game state including player hands, community cards, pot management, and betting rounds through different game phases (betting, flop, turn, river, showdown).
 
+The application now includes user authentication with secure password hashing (bcrypt) and persistent chip balance tracking across games stored in PostgreSQL database.
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -41,15 +43,23 @@ Preferred communication style: Simple, everyday language.
 **API Structure**
 - RESTful API endpoints under `/api` prefix
 - Game management endpoints:
-  - POST `/api/game` - Create new game
+  - POST `/api/game` - Create new game (accepts optional userId parameter)
   - GET `/api/game/:id` - Retrieve game state
   - POST `/api/game/:id/action` - Submit player action
+  - GET `/api/games` - Retrieve all games
+- Authentication endpoints:
+  - POST `/api/auth/register` - Register new user with bcrypt password hashing
+  - POST `/api/auth/login` - Login user with password verification
+- User management endpoints:
+  - GET `/api/user/:id` - Retrieve user information
+  - PATCH `/api/user/:id/chips` - Update user chip balance
 - Zod schema validation for request payloads
 
 **Storage Layer**
 - Abstracted storage interface (IStorage) for flexibility
-- In-memory implementation (MemStorage) using Map data structures
+- Database implementation (DatabaseStorage) using PostgreSQL with Drizzle ORM
 - Separation of storage logic from route handlers for testability
+- Persistent game state and user data storage in PostgreSQL
 
 **Error Handling**
 - Centralized error handling middleware
@@ -64,8 +74,10 @@ Preferred communication style: Simple, everyday language.
 - Migration system using drizzle-kit
 
 **Schema Design**
-- Users table with UUID primary keys and username-based authentication
-- Game state managed in memory with structured TypeScript interfaces
+- Users table with UUID primary keys, username-based authentication, and chip balance tracking (default: 1000)
+- Passwords securely stored using bcrypt hashing (salt rounds: 10)
+- Games table storing complete game state as JSONB with completion status tracking
+- Game state includes userId for tracking user's chip balance across games
 - Shared schema definitions between client and server in `/shared` directory
 
 **Data Models**
@@ -77,8 +89,9 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 **Database & Infrastructure**
-- Neon PostgreSQL serverless database (configured but not actively used in current implementation)
+- Neon PostgreSQL serverless database (actively used for user and game data persistence)
 - Drizzle ORM for database operations and migrations
+- bcryptjs for secure password hashing and verification
 - connect-pg-simple for potential session storage
 
 **UI & Styling**
