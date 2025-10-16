@@ -417,10 +417,11 @@ export class DatabaseStorage implements IStorage {
 
   private getAIAction(game: GameState, aiPlayer: Player): { action: PlayerAction, raiseAmount?: number } {
     const random = Math.random();
+    const bigBlind = game.bigBlind || 100;
     
     if (game.currentBet === 0 || aiPlayer.currentBet === game.currentBet) {
       if (random < 0.3) {
-        return { action: 'raise', raiseAmount: 20 };
+        return { action: 'raise', raiseAmount: bigBlind }; // 最低bigBlind以上
       } else {
         return { action: 'check' };
       }
@@ -430,7 +431,7 @@ export class DatabaseStorage implements IStorage {
       } else if (random < 0.7) {
         return { action: 'call' };
       } else {
-        return { action: 'raise', raiseAmount: 30 };
+        return { action: 'raise', raiseAmount: bigBlind * 2 }; // bigBlindの2倍
       }
     }
   }
