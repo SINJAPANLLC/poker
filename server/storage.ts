@@ -164,6 +164,9 @@ export class DatabaseStorage implements IStorage {
     if (!player) throw new Error('Player not found');
 
     this.executeAction(game, player, action, raiseAmount);
+    
+    // アクション後、currentPlayerIndexを次のアクティブプレイヤーに進める
+    game.currentPlayerIndex = this.getNextActivePlayerIndex(game, game.currentPlayerIndex);
 
     const activePlayers = game.players.filter(p => !p.folded);
     if (activePlayers.length === 1) {
@@ -290,6 +293,17 @@ export class DatabaseStorage implements IStorage {
       case 'check':
         break;
     }
+  }
+
+  private getNextActivePlayerIndex(game: GameState, currentIndex: number): number {
+    const totalPlayers = game.players.length;
+    for (let i = 1; i <= totalPlayers; i++) {
+      const nextIndex = (currentIndex + i) % totalPlayers;
+      if (!game.players[nextIndex].folded) {
+        return nextIndex;
+      }
+    }
+    return currentIndex; // 全員フォールドの場合（通常は起こらない）
   }
 
   private calculateRake(pot: number, rakePercentage: number, rakeCap: number): number {
