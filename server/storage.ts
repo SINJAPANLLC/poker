@@ -252,7 +252,14 @@ export class DatabaseStorage implements IStorage {
 
   private isBettingRoundComplete(game: GameState): boolean {
     const activePlayers = game.players.filter(p => !p.folded);
-    // 全てのアクティブプレイヤーが同じベット額かチェック
+    
+    // currentBetが0（フェーズ開始直後）の場合
+    if (game.currentBet === 0) {
+      // 全員がチェックまたはアクションしたかをlastActionで確認
+      return activePlayers.every(p => p.lastAction === 'check');
+    }
+    
+    // currentBetが0でない場合、全員が同じベット額かチェック
     return activePlayers.every(p => p.currentBet === game.currentBet);
   }
 
@@ -458,7 +465,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   private advancePhase(game: GameState) {
-    game.players.forEach(p => p.currentBet = 0);
+    game.players.forEach(p => {
+      p.currentBet = 0;
+      p.lastAction = undefined; // 新しいラウンドでリセット
+    });
     game.currentBet = 0;
 
     // フロップ以降はSBから開始（SBがフォールドしていれば次のアクティブプレイヤー）
