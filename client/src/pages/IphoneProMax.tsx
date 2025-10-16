@@ -35,7 +35,8 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
     background: gradient,
     WebkitBackgroundClip: 'text',
     WebkitTextFillColor: 'transparent',
-    backgroundClip: 'text'
+    backgroundClip: 'text',
+    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
   };
   
   return (
