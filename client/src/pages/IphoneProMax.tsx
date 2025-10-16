@@ -4,7 +4,8 @@ import { type GameState, type Card, type PlayerAction } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { User, Menu, MessageSquare, Coins } from 'lucide-react';
+import { User, Menu, MessageSquare } from 'lucide-react';
+import chipIcon from '@assets/IMG_8733_1760582239275.png';
 import { motion } from 'framer-motion';
 
 const getCardImageUrl = (card: Card) => {
@@ -403,7 +404,7 @@ export const IphoneProMax = (): JSX.Element => {
               transition={{ duration: 0.8, ease: "easeOut" }}
               className="absolute bottom-32 left-1/2 -translate-x-1/2 z-40 pointer-events-none"
             >
-              <Coins className="w-8 h-8 text-yellow-400" />
+              <img src={chipIcon} alt="chip" className="w-8 h-8" />
             </motion.div>
           ))}
 
@@ -510,7 +511,7 @@ export const IphoneProMax = (): JSX.Element => {
                   )}
                   {opp.currentBet > 0 && !opp.folded && (
                     <div className="absolute -top-2 -right-2 bg-blue-600 text-white text-[9px] px-1.5 py-0.5 rounded-full font-bold border-2 border-blue-400 flex items-center gap-0.5 shadow-lg z-10">
-                      <Coins className="w-2 h-2" />
+                      <img src={chipIcon} alt="chip" className="w-2 h-2" />
                       {opp.currentBet}
                     </div>
                   )}
@@ -518,7 +519,7 @@ export const IphoneProMax = (): JSX.Element => {
                 <div className={`bg-black/70 text-white px-2 py-1 rounded text-center ${opp.folded ? 'opacity-50' : ''}`}>
                   <div className="text-xs font-semibold">{opp.name}</div>
                   <div className="text-[10px] flex items-center justify-center gap-1">
-                    <Coins className="w-3 h-3 text-yellow-400" />
+                    <img src={chipIcon} alt="chip" className="w-3 h-3" />
                     <span>チップ: {opp.chips}</span>
                   </div>
                 </div>
@@ -555,7 +556,7 @@ export const IphoneProMax = (): JSX.Element => {
               transition={{ duration: 0.3 }}
               className="bg-black/70 text-white px-4 py-1.5 rounded-full text-base font-bold flex items-center gap-2"
             >
-              <Coins className="w-4 h-4 text-yellow-400" />
+              <img src={chipIcon} alt="chip" className="w-4 h-4" />
               <span>ポット: {displayPot}</span>
             </motion.div>
           </div>
@@ -613,11 +614,11 @@ export const IphoneProMax = (): JSX.Element => {
                 <div className="text-sm font-semibold">あなた</div>
                 <div className="text-xs flex items-center justify-center gap-3">
                   <span className="flex items-center gap-1">
-                    <Coins className="w-3 h-3 text-yellow-400" />
+                    <img src={chipIcon} alt="chip" className="w-3 h-3" />
                     チップ: {player?.chips}
                   </span>
                   <span className="flex items-center gap-1">
-                    <Coins className="w-3 h-3 text-blue-400" />
+                    <img src={chipIcon} alt="chip" className="w-3 h-3" />
                     ベット: {player?.currentBet}
                   </span>
                 </div>
@@ -674,7 +675,7 @@ export const IphoneProMax = (): JSX.Element => {
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex flex-col items-center gap-2">
                         <span className="text-white text-xs flex items-center gap-1">
-                          <Coins className="w-3 h-3 text-yellow-400" />
+                          <img src={chipIcon} alt="chip" className="w-3 h-3" />
                           額:
                         </span>
                         <span className="text-white text-lg font-bold">
