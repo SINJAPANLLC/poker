@@ -239,9 +239,8 @@ export const IphoneProMax = (): JSX.Element => {
                       data-testid="button-fold"
                       onClick={() => handleAction('fold')}
                       disabled={actionMutation.isPending}
-                      variant="destructive"
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white"
                     >
                       フォールド
                     </Button>
@@ -250,9 +249,8 @@ export const IphoneProMax = (): JSX.Element => {
                         data-testid="button-check"
                         onClick={() => handleAction('check')}
                         disabled={actionMutation.isPending}
-                        variant="secondary"
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 bg-gradient-to-r from-green-600 to-green-800 hover:from-green-700 hover:to-green-900 text-white"
                       >
                         チェック
                       </Button>
@@ -273,7 +271,7 @@ export const IphoneProMax = (): JSX.Element => {
                       onClick={() => setShowRaiseSlider(true)}
                       disabled={actionMutation.isPending}
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 bg-gradient-to-r from-yellow-500 to-yellow-700 hover:from-yellow-600 hover:to-yellow-800 text-white"
                     >
                       レイズ
                     </Button>
