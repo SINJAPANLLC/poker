@@ -35,7 +35,7 @@ function CardComponent({ card }: { card: Card }) {
 
 function CardBack() {
   return (
-    <div className="bg-gradient-to-br from-cyan-400 to-cyan-600 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-cyan-700 relative overflow-hidden">
+    <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded shadow-lg w-7 h-10 flex items-center justify-center border border-blue-800 relative overflow-hidden">
       <div className="absolute inset-0 opacity-30">
         <div className="absolute inset-1 border border-white rounded"></div>
       </div>
@@ -162,7 +162,7 @@ export const IphoneProMax = (): JSX.Element => {
             data-testid="button-menu"
             variant="ghost"
             size="icon"
-            className="absolute top-4 left-4 z-10 bg-gradient-to-br from-cyan-400 to-cyan-600 hover:from-cyan-500 hover:to-cyan-700 text-white"
+            className="absolute top-4 left-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
           >
             <Menu className="h-6 w-6" />
           </Button>
@@ -171,7 +171,7 @@ export const IphoneProMax = (): JSX.Element => {
             data-testid="button-chat"
             variant="ghost"
             size="icon"
-            className="absolute top-4 right-4 z-10 bg-gradient-to-br from-cyan-400 to-cyan-600 hover:from-cyan-500 hover:to-cyan-700 text-white"
+            className="absolute top-4 right-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
           >
             <MessageSquare className="h-6 w-6" />
           </Button>
@@ -193,7 +193,7 @@ export const IphoneProMax = (): JSX.Element => {
                 style={position}
               >
                 <div className="flex items-center gap-1 mb-1">
-                  <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''}`}>
+                  <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''}`}>
                     <User className="w-6 h-6 text-white" />
                   </div>
                   {opp.hand.length > 0 && !opp.folded && (
@@ -231,7 +231,7 @@ export const IphoneProMax = (): JSX.Element => {
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
             <div className="flex flex-col items-center mb-3">
               <div className="flex items-center gap-2 mb-2">
-                <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''}`}>
+                <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''}`}>
                   <User className="w-8 h-8 text-white" />
                 </div>
                 {player && player.hand.length > 0 && (
