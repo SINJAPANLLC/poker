@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
+import { insertUserSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const createGameSchema = z.object({
@@ -52,6 +53,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(games);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      const { username, password } = insertUserSchema.parse(req.body);
+      
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: 'ユーザー名は既に使用されています' });
+      }
+
+      const user = await storage.createUser({ username, password });
+      res.json({ id: user.id, username: user.username, chips: user.chips });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { username, password } = insertUserSchema.parse(req.body);
+      
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: 'ユーザー名またはパスワードが正しくありません' });
+      }
+
+      res.json({ id: user.id, username: user.username, chips: user.chips });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/user/:id', async (req, res) => {
+    try {
+      const user = await storage.getUser(req.params.id);
+      if (!user) {
+        return res.status(404).json({ message: 'ユーザーが見つかりません' });
+      }
+      res.json({ id: user.id, username: user.username, chips: user.chips });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch('/api/user/:id/chips', async (req, res) => {
+    try {
+      const { chips } = z.object({ chips: z.number() }).parse(req.body);
+      const user = await storage.updateUserChips(req.params.id, chips);
+      res.json({ id: user.id, username: user.username, chips: user.chips });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   });
 
