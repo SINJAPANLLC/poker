@@ -42,9 +42,10 @@ function CardComponent({ card, large = false, medium = false }: { card: Card, la
   
   return (
     <motion.div 
-      initial={{ opacity: 0, scale: 0.8, y: -20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
+      initial={{ rotateY: 180, opacity: 0 }}
+      animate={{ rotateY: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      style={{ transformStyle: 'preserve-3d' }}
       className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
       {/* 左上 */}
       <div className={`absolute ${topPadding} ${leftPadding} flex flex-col items-center leading-tight`}>
@@ -104,7 +105,7 @@ function CardBack({ index, total }: { index: number, total: number }) {
   );
 }
 
-function OpponentCardComponent({ card, index, total }: { card: Card, index: number, total: number }) {
+function OpponentCardComponent({ card, index, total, folded }: { card: Card, index: number, total: number, folded?: boolean }) {
   const gradient = suitGradients[card.suit];
   
   const gradientStyle = {
@@ -122,8 +123,8 @@ function OpponentCardComponent({ card, index, total }: { card: Card, index: numb
     <motion.div
       initial={{ opacity: 0, scale: 0.8, y: -20 }}
       animate={{ 
-        opacity: 1, 
-        scale: 1, 
+        opacity: folded ? 0.3 : 1, 
+        scale: folded ? 0.9 : 1, 
         y: 0,
         rotate: rotationAngle,
         x: xOffset
@@ -164,7 +165,7 @@ function OpponentCardComponent({ card, index, total }: { card: Card, index: numb
   );
 }
 
-function PlayerCardComponent({ card, index, total }: { card: Card, index: number, total: number }) {
+function PlayerCardComponent({ card, index, total, folded }: { card: Card, index: number, total: number, folded?: boolean }) {
   const gradient = suitGradients[card.suit];
   
   const gradientStyle = {
@@ -183,10 +184,11 @@ function PlayerCardComponent({ card, index, total }: { card: Card, index: number
     <motion.div
       initial={{ opacity: 0, y: 100, rotate: 0 }}
       animate={{ 
-        opacity: 1, 
+        opacity: folded ? 0.3 : 1, 
         y: 0, 
         rotate: rotationAngle,
-        x: xOffset
+        x: xOffset,
+        scale: folded ? 0.9 : 1
       }}
       transition={{ 
         type: "spring", 
@@ -235,6 +237,10 @@ export const IphoneProMax = (): JSX.Element => {
   const [showRaiseSlider, setShowRaiseSlider] = useState(false);
   const [showAllIn, setShowAllIn] = useState(false);
   const [showWinnerHand, setShowWinnerHand] = useState<string | null>(null);
+  const [flyingChips, setFlyingChips] = useState<{ id: number; from: string }[]>([]);
+  const [chipIdCounter, setChipIdCounter] = useState(0);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [displayPot, setDisplayPot] = useState(0);
 
   const createGameMutation = useMutation({
     mutationFn: async (count: number) => {
@@ -277,6 +283,10 @@ export const IphoneProMax = (): JSX.Element => {
         setShowWinnerHand(game.winnerHand);
         setTimeout(() => setShowWinnerHand(null), 2000);
       }
+      if (game?.winnerId === '1') {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 3000);
+      }
       const timer = setTimeout(() => {
         setGameId(null);
         createGameMutation.mutate(9);
@@ -285,7 +295,37 @@ export const IphoneProMax = (): JSX.Element => {
     }
   }, [game?.phase]);
 
+  useEffect(() => {
+    if (game?.pot !== undefined && game.pot !== displayPot) {
+      const diff = game.pot - displayPot;
+      const steps = 10;
+      const increment = diff / steps;
+      let current = displayPot;
+      
+      const interval = setInterval(() => {
+        current += increment;
+        if ((increment > 0 && current >= game.pot) || (increment < 0 && current <= game.pot)) {
+          setDisplayPot(game.pot);
+          clearInterval(interval);
+        } else {
+          setDisplayPot(Math.round(current));
+        }
+      }, 30);
+      
+      return () => clearInterval(interval);
+    }
+  }, [game?.pot]);
+
   const handleAction = (action: PlayerAction) => {
+    if (action === 'raise' || action === 'call') {
+      const newChip = { id: chipIdCounter, from: 'player' };
+      setFlyingChips(prev => [...prev, newChip]);
+      setChipIdCounter(prev => prev + 1);
+      setTimeout(() => {
+        setFlyingChips(prev => prev.filter(chip => chip.id !== newChip.id));
+      }, 800);
+    }
+    
     if (action === 'raise') {
       if (raiseAmount === player?.chips) {
         setShowAllIn(true);
@@ -434,6 +474,53 @@ export const IphoneProMax = (): JSX.Element => {
               </motion.div>
             </motion.div>
           )}
+
+          {flyingChips.map(chip => (
+            <motion.div
+              key={chip.id}
+              initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+              animate={{ 
+                x: 0,
+                y: -300,
+                opacity: 0,
+                scale: 0.5
+              }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="absolute bottom-32 left-1/2 -translate-x-1/2 z-40 pointer-events-none"
+            >
+              <Coins className="w-8 h-8 text-yellow-400" />
+            </motion.div>
+          ))}
+
+          {showConfetti && (
+            <div className="absolute inset-0 z-50 pointer-events-none overflow-hidden">
+              {[...Array(50)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ 
+                    x: Math.random() * window.innerWidth, 
+                    y: -20,
+                    rotate: 0,
+                    opacity: 1
+                  }}
+                  animate={{ 
+                    y: window.innerHeight + 20,
+                    rotate: 360 * (Math.random() > 0.5 ? 1 : -1),
+                    opacity: 0
+                  }}
+                  transition={{ 
+                    duration: 2 + Math.random() * 2,
+                    delay: Math.random() * 0.5,
+                    ease: "linear"
+                  }}
+                  className="absolute w-3 h-3 rounded-sm"
+                  style={{
+                    backgroundColor: ['#FFD700', '#FFA500', '#FF69B4', '#87CEEB', '#98FB98'][Math.floor(Math.random() * 5)]
+                  }}
+                />
+              ))}
+            </div>
+          )}
           
           <Button
             data-testid="button-menu"
@@ -493,11 +580,11 @@ export const IphoneProMax = (): JSX.Element => {
                       BB
                     </div>
                   )}
-                  {opp.hand.length > 0 && !opp.folded && (
+                  {opp.hand.length > 0 && (
                     <div className="relative w-16 h-11">
                       {game.phase === 'showdown' ? (
                         opp.hand.map((card, i) => (
-                          <OpponentCardComponent key={i} card={card} index={i} total={opp.hand.length} />
+                          <OpponentCardComponent key={i} card={card} index={i} total={opp.hand.length} folded={opp.folded} />
                         ))
                       ) : (
                         opp.hand.map((_, i) => (
@@ -546,18 +633,38 @@ export const IphoneProMax = (): JSX.Element => {
               </div>
             )}
             
-            <div className="bg-black/70 text-white px-4 py-1.5 rounded-full text-base font-bold flex items-center gap-2">
+            <motion.div 
+              key={displayPot}
+              initial={{ scale: 1 }}
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 0.3 }}
+              className="bg-black/70 text-white px-4 py-1.5 rounded-full text-base font-bold flex items-center gap-2"
+            >
               <Coins className="w-4 h-4 text-yellow-400" />
-              <span>ポット: {game.pot}</span>
-            </div>
+              <span>ポット: {displayPot}</span>
+            </motion.div>
           </div>
 
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
             <div className="flex flex-col items-center mb-3">
               <div className="flex items-center gap-2 mb-2 relative">
-                <div className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}>
+                <motion.div
+                  animate={
+                    !player?.folded && game.phase !== 'showdown' && game.currentPlayerIndex === 0
+                      ? {
+                          boxShadow: [
+                            '0 0 0 0 rgba(59, 130, 246, 0.7)',
+                            '0 0 0 10px rgba(59, 130, 246, 0)',
+                            '0 0 0 0 rgba(59, 130, 246, 0.7)'
+                          ]
+                        }
+                      : {}
+                  }
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                  className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}
+                >
                   <User className="w-8 h-8 text-white" />
-                </div>
+                </motion.div>
                 {game.phase === 'showdown' && game.winnerId === '1' && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-sm font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-lg z-20">
                     勝者
@@ -581,7 +688,7 @@ export const IphoneProMax = (): JSX.Element => {
                 {player && player.hand.length > 0 && (
                   <div className="relative w-28 h-20">
                     {player.hand.map((card, i) => (
-                      <PlayerCardComponent key={i} card={card} index={i} total={player.hand.length} />
+                      <PlayerCardComponent key={i} card={card} index={i} total={player.hand.length} folded={player.folded} />
                     ))}
                   </div>
                 )}
