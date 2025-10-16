@@ -164,6 +164,8 @@ export const IphoneProMax = (): JSX.Element => {
   const [showChat, setShowChat] = useState(false);
   const [chatMessage, setChatMessage] = useState('');
   const [chatMessages, setChatMessages] = useState<Array<{ id: number; text: string; sender: string; time: string }>>([]);
+  const [turnTimer, setTurnTimer] = useState(15);
+  const [isPlayerTurn, setIsPlayerTurn] = useState(false);
   
   const [, setLocation] = useLocation();
 
@@ -269,6 +271,41 @@ export const IphoneProMax = (): JSX.Element => {
       return () => clearInterval(interval);
     }
   }, [game?.pot]);
+
+  useEffect(() => {
+    if (!game || game.phase === 'showdown' || !player) {
+      setIsPlayerTurn(false);
+      return;
+    }
+
+    const playerNeedAction = !player.folded && 
+      (game.currentBet === 0 || player.currentBet < game.currentBet || 
+       (game.currentBet > 0 && player.currentBet === game.currentBet && 
+        game.players.some(p => p.lastAction === 'raise')));
+
+    setIsPlayerTurn(playerNeedAction);
+    
+    if (playerNeedAction) {
+      setTurnTimer(15);
+    }
+  }, [game, player]);
+
+  useEffect(() => {
+    if (!isPlayerTurn || turnTimer <= 0) return;
+
+    const interval = setInterval(() => {
+      setTurnTimer(prev => {
+        if (prev <= 1) {
+          const canCheck = game?.currentBet === 0 || player?.currentBet === game?.currentBet;
+          handleAction(canCheck ? 'check' : 'fold');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isPlayerTurn, turnTimer]);
 
   const handleAction = (action: PlayerAction) => {
     if (action === 'raise' || action === 'call') {
