@@ -232,13 +232,14 @@ export const IphoneProMax = (): JSX.Element => {
 
             {!player?.folded && game.phase !== 'showdown' && (
               <div className="space-y-2">
-                <div className="flex gap-2 justify-center">
+                <div className="flex gap-1 justify-center">
                   <Button
                     data-testid="button-fold"
                     onClick={() => handleAction('fold')}
                     disabled={actionMutation.isPending}
                     variant="destructive"
                     size="sm"
+                    className="flex-1"
                   >
                     フォールド
                   </Button>
@@ -249,6 +250,7 @@ export const IphoneProMax = (): JSX.Element => {
                       disabled={actionMutation.isPending}
                       variant="secondary"
                       size="sm"
+                      className="flex-1"
                     >
                       チェック
                     </Button>
@@ -259,13 +261,24 @@ export const IphoneProMax = (): JSX.Element => {
                       onClick={() => handleAction('call')}
                       disabled={actionMutation.isPending}
                       size="sm"
+                      className="flex-1"
                     >
-                      コール ({game.currentBet - (player?.currentBet || 0)})
+                      コール
                     </Button>
                   )}
+                  <Button
+                    data-testid="button-raise"
+                    onClick={() => handleAction('raise')}
+                    disabled={actionMutation.isPending}
+                    size="sm"
+                    className="flex-1"
+                  >
+                    レイズ
+                  </Button>
                 </div>
 
                 <div className="flex items-center gap-2">
+                  <span className="text-white text-xs">額:</span>
                   <Slider
                     value={[raiseAmount]}
                     onValueChange={(value) => setRaiseAmount(value[0])}
@@ -274,15 +287,7 @@ export const IphoneProMax = (): JSX.Element => {
                     step={10}
                     className="flex-1"
                   />
-                  <Button
-                    data-testid="button-raise"
-                    onClick={() => handleAction('raise')}
-                    disabled={actionMutation.isPending}
-                    size="sm"
-                    className="min-w-24"
-                  >
-                    レイズ {raiseAmount}
-                  </Button>
+                  <span className="text-white text-sm font-bold min-w-12">{raiseAmount}</span>
                 </div>
               </div>
             )}
