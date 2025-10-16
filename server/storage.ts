@@ -275,7 +275,11 @@ export class DatabaseStorage implements IStorage {
         break;
       case 'raise':
         if (raiseAmount) {
-          const totalBet = game.currentBet + raiseAmount;
+          // レイズ最小額の検証（最低でもbigBlind以上）
+          const minRaise = game.bigBlind || 100;
+          const validRaiseAmount = Math.max(raiseAmount, minRaise);
+          
+          const totalBet = game.currentBet + validRaiseAmount;
           const betAmount = Math.min(totalBet - player.currentBet, player.chips);
           player.chips -= betAmount;
           player.currentBet += betAmount;
