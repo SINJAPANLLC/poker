@@ -13,11 +13,11 @@ const suitSymbols = {
   spades: '♠'
 };
 
-const suitColors = {
-  hearts: 'text-red-500',
-  diamonds: 'text-red-500',
-  clubs: 'text-black',
-  spades: 'text-black'
+const suitGradients = {
+  hearts: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+  diamonds: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+  clubs: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+  spades: 'linear-gradient(135deg, #374151 0%, #111827 100%)'
 };
 
 function CardComponent({ card, large = false }: { card: Card, large?: boolean }) {
@@ -25,32 +25,40 @@ function CardComponent({ card, large = false }: { card: Card, large?: boolean })
   const cornerSize = large ? "text-sm" : "text-[9px]";
   const centerSize = large ? "text-2xl" : "text-base";
   const borderWidth = large ? "border-2" : "border";
+  const gradient = suitGradients[card.suit];
+  
+  const gradientStyle = {
+    background: gradient,
+    WebkitBackgroundClip: 'text',
+    WebkitTextFillColor: 'transparent',
+    backgroundClip: 'text'
+  };
   
   return (
     <div className={`bg-white rounded-lg shadow-xl ${sizeClasses} ${borderWidth} border-gray-300 relative`}>
       {/* 左上 */}
       <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-none">
-        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
+        <div className={`${cornerSize} font-bold`} style={gradientStyle}>
           {card.rank}
         </div>
-        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
+        <div className={`${cornerSize}`} style={gradientStyle}>
           {suitSymbols[card.suit]}
         </div>
       </div>
       
       {/* 右下（回転） */}
       <div className="absolute bottom-0.5 right-0.5 flex flex-col items-center leading-none rotate-180">
-        <div className={`${cornerSize} font-bold ${suitColors[card.suit]}`}>
+        <div className={`${cornerSize} font-bold`} style={gradientStyle}>
           {card.rank}
         </div>
-        <div className={`${cornerSize} ${suitColors[card.suit]}`}>
+        <div className={`${cornerSize}`} style={gradientStyle}>
           {suitSymbols[card.suit]}
         </div>
       </div>
       
       {/* 中央 */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className={`${centerSize} ${suitColors[card.suit]} font-bold`}>
+        <div className={`${centerSize} font-bold`} style={gradientStyle}>
           {suitSymbols[card.suit]}
         </div>
       </div>
