@@ -20,11 +20,11 @@ const suitGradients = {
   spades: 'linear-gradient(135deg, #374151 0%, #111827 100%)'
 };
 
-function CardComponent({ card, large = false }: { card: Card, large?: boolean }) {
-  const sizeClasses = large ? "w-14 h-20" : "w-9 h-12";
-  const cornerSize = large ? "text-lg" : "text-sm";
-  const centerSize = large ? "text-3xl" : "text-lg";
-  const borderWidth = large ? "border-2" : "border";
+function CardComponent({ card, large = false, medium = false }: { card: Card, large?: boolean, medium?: boolean }) {
+  const sizeClasses = large ? "w-14 h-20" : medium ? "w-11 h-[60px]" : "w-9 h-12";
+  const cornerSize = large ? "text-lg" : medium ? "text-base" : "text-sm";
+  const centerSize = large ? "text-3xl" : medium ? "text-xl" : "text-lg";
+  const borderWidth = large ? "border-2" : medium ? "border-2" : "border";
   const gradient = suitGradients[card.suit];
   
   const gradientStyle = {
@@ -270,7 +270,7 @@ export const IphoneProMax = (): JSX.Element => {
                 {player && player.hand.length > 0 && (
                   <div className="flex gap-2">
                     {player.hand.map((card, i) => (
-                      <CardComponent key={i} card={card} />
+                      <CardComponent key={i} card={card} medium={true} />
                     ))}
                   </div>
                 )}
