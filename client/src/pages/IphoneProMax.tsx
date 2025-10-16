@@ -22,7 +22,7 @@ const suitGradients = {
 
 function CardComponent({ card, large = false, medium = false }: { card: Card, large?: boolean, medium?: boolean }) {
   const sizeClasses = large ? "w-16 h-[88px]" : medium ? "w-14 h-[76px]" : "w-9 h-12";
-  const cornerSize = large ? "text-base" : medium ? "text-sm" : "text-[10px]";
+  const cornerSize = large ? "text-lg" : medium ? "text-base" : "text-xs";
   const centerSize = large ? "text-3xl" : medium ? "text-xl" : "text-base";
   const borderWidth = large ? "border-2" : medium ? "border-2" : "border";
   const topPadding = large ? "top-1" : medium ? "top-0.5" : "top-0.5";
