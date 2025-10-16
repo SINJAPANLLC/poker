@@ -168,7 +168,9 @@ export class DatabaseStorage implements IStorage {
     const activePlayers = game.players.filter(p => !p.folded);
     if (activePlayers.length === 1) {
       const winner = activePlayers[0];
-      winner.chips += game.pot;
+      const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
+      const netPot = game.pot - rake;
+      winner.chips += netPot;
       game.pot = 0;
       game.winnerId = winner.id;
       game.phase = 'showdown';
@@ -196,7 +198,9 @@ export class DatabaseStorage implements IStorage {
       
       if (activePlayers.length === 1) {
         const winner = activePlayers[0];
-        winner.chips += game.pot;
+        const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
+        const netPot = game.pot - rake;
+        winner.chips += netPot;
         game.pot = 0;
         game.winnerId = winner.id;
         game.phase = 'showdown';
@@ -233,7 +237,9 @@ export class DatabaseStorage implements IStorage {
             const activeAfterAI = game.players.filter(p => !p.folded);
             if (activeAfterAI.length === 1) {
               const winner = activeAfterAI[0];
-              winner.chips += game.pot;
+              const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
+              const netPot = game.pot - rake;
+              winner.chips += netPot;
               game.pot = 0;
               game.winnerId = winner.id;
               game.phase = 'showdown';
@@ -282,6 +288,10 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  private calculateRake(pot: number, rakePercentage: number, rakeCap: number): number {
+    return Math.min(Math.floor(pot * (rakePercentage / 100)), rakeCap);
+  }
+
   private resolveShowdown(game: GameState) {
     const activePlayers = game.players.filter(p => !p.folded);
     
@@ -293,8 +303,11 @@ export class DatabaseStorage implements IStorage {
     const maxValue = Math.max(...playerValues.map(pv => pv.value));
     const winners = playerValues.filter(pv => pv.value === maxValue);
 
-    const winAmount = Math.floor(game.pot / winners.length);
-    let remainder = game.pot % winners.length;
+    const rake = this.calculateRake(game.pot, game.rakePercentage, game.rakeCap);
+    const netPot = game.pot - rake;
+    
+    const winAmount = Math.floor(netPot / winners.length);
+    let remainder = netPot % winners.length;
 
     winners.forEach((winner, index) => {
       let amount = winAmount;

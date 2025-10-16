@@ -7,7 +7,7 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
-  chips: integer("chips").notNull().default(1000),
+  chips: integer("chips").notNull().default(10000),
   displayName: text("display_name"),
   avatar: text("avatar"),
 });
