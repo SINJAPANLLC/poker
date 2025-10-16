@@ -350,14 +350,12 @@ export const IphoneProMax = (): JSX.Element => {
       return;
     }
 
-    const playerNeedAction = !player.folded && 
-      (game.currentBet === 0 || player.currentBet < game.currentBet || 
-       (game.currentBet > 0 && player.currentBet === game.currentBet && 
-        game.players.some(p => p.lastAction === 'raise')));
+    const playerIndex = game.players.findIndex(p => p.id === '1');
+    const isMyTurn = game.currentPlayerIndex === playerIndex && !player.folded;
 
-    setIsPlayerTurn(playerNeedAction);
+    setIsPlayerTurn(isMyTurn);
     
-    if (playerNeedAction) {
+    if (isMyTurn) {
       setTurnTimer(15);
     }
   }, [game, player]);
