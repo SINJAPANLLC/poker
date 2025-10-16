@@ -272,6 +272,8 @@ export const IphoneProMax = (): JSX.Element => {
     }
   }, [game?.pot]);
 
+  const player = game?.players.find(p => p.id === '1');
+
   useEffect(() => {
     if (!game || game.phase === 'showdown' || !player) {
       setIsPlayerTurn(false);
@@ -328,7 +330,6 @@ export const IphoneProMax = (): JSX.Element => {
     }
   };
 
-  const player = game?.players.find(p => p.id === '1');
   const opponents = game?.players.filter(p => p.id !== '1') || [];
   const canCheck = game?.currentBet === 0 || player?.currentBet === game?.currentBet;
   const canCall = (game?.currentBet ?? 0) > 0 && player?.currentBet !== game?.currentBet;
