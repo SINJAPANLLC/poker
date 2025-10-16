@@ -14,6 +14,14 @@ export const games = pgTable("games", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   gameState: jsonb("game_state").notNull(),
   isCompleted: boolean("is_completed").notNull().default(false),
+  createdBy: varchar("created_by").references(() => users.id),
+});
+
+export const gamePlayers = pgTable("game_players", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  gameId: varchar("game_id").notNull().references(() => games.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  joinedAt: timestamp("joined_at").notNull().defaultNow(),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({

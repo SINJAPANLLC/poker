@@ -1,5 +1,7 @@
-import { type User, type InsertUser, type GameState, type PlayerAction, type Player, type Card } from "@shared/schema";
+import { type User, type InsertUser, type GameState, type PlayerAction, type Player, type Card, users, games } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -10,31 +12,25 @@ export interface IStorage {
   getGame(id: string): Promise<GameState | undefined>;
   updateGame(id: string, game: GameState): Promise<GameState>;
   playerAction(gameId: string, playerId: string, action: PlayerAction, raiseAmount?: number): Promise<GameState>;
+  getAllGames(): Promise<GameState[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private games: Map<string, GameState>;
-
-  constructor() {
-    this.users = new Map();
-    this.games = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
     return user;
   }
 
@@ -73,23 +69,40 @@ export class MemStorage implements IStorage {
     };
     
     this.dealCards(game);
-    this.games.set(id, game);
+    
+    await db.insert(games).values({
+      id,
+      gameState: game,
+      isCompleted: false,
+    });
+    
     return game;
   }
 
   async getGame(id: string): Promise<GameState | undefined> {
-    return this.games.get(id);
+    const [game] = await db.select().from(games).where(eq(games.id, id));
+    if (!game) return undefined;
+    return game.gameState as GameState;
   }
 
   async updateGame(id: string, game: GameState): Promise<GameState> {
-    this.games.set(id, game);
+    await db
+      .update(games)
+      .set({ gameState: game, isCompleted: game.phase === 'showdown' })
+      .where(eq(games.id, id));
     return game;
   }
 
-  async playerAction(gameId: string, playerId: string, action: PlayerAction, raiseAmount?: number): Promise<GameState> {
-    const game = this.games.get(gameId);
-    if (!game) throw new Error('Game not found');
+  async getAllGames(): Promise<GameState[]> {
+    const allGames = await db.select().from(games);
+    return allGames.map(g => g.gameState as GameState);
+  }
 
+  async playerAction(gameId: string, playerId: string, action: PlayerAction, raiseAmount?: number): Promise<GameState> {
+    const gameData = await this.getGame(gameId);
+    if (!gameData) throw new Error('Game not found');
+
+    const game = gameData;
     const player = game.players.find(p => p.id === playerId);
     if (!player) throw new Error('Player not found');
 
@@ -102,7 +115,7 @@ export class MemStorage implements IStorage {
       game.pot = 0;
       game.winnerId = winner.id;
       game.phase = 'showdown';
-      this.games.set(gameId, game);
+      await this.updateGame(gameId, game);
       return game;
     }
 
@@ -113,7 +126,7 @@ export class MemStorage implements IStorage {
       this.playAIRounds(game);
     }
 
-    this.games.set(gameId, game);
+    await this.updateGame(gameId, game);
     return game;
   }
 
@@ -386,4 +399,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

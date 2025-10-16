@@ -6,12 +6,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
 import { IphoneProMax } from "@/pages/IphoneProMax";
+import GameHistory from "@/pages/GameHistory";
 
 function Router() {
   return (
     <Switch>
       {/* Add pages below */}
       <Route path="/" component={IphoneProMax} />
+      <Route path="/history" component={GameHistory} />
+      <Route path="/game/:id" component={IphoneProMax} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

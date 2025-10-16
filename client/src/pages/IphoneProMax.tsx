@@ -4,9 +4,10 @@ import { type GameState, type Card, type PlayerAction } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { User, Menu, MessageSquare } from 'lucide-react';
+import { User, Menu, MessageSquare, History } from 'lucide-react';
 import chipIcon from '@assets/chip-icon.png';
 import { motion } from 'framer-motion';
+import { Link, useParams } from 'wouter';
 
 const getCardImageUrl = (card: Card) => {
   const rankMap: { [key: string]: string } = {
@@ -438,14 +439,16 @@ export const IphoneProMax = (): JSX.Element => {
             </div>
           )}
           
-          <Button
-            data-testid="button-menu"
-            variant="ghost"
-            size="icon"
-            className="absolute top-4 left-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
-          >
-            <Menu className="h-6 w-6" />
-          </Button>
+          <Link href="/history">
+            <Button
+              data-testid="button-history"
+              variant="ghost"
+              size="icon"
+              className="absolute top-4 left-4 z-10 bg-gradient-to-br from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
+            >
+              <History className="h-6 w-6" />
+            </Button>
+          </Link>
 
           <Button
             data-testid="button-chat"
