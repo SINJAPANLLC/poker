@@ -695,6 +695,8 @@ export const IphoneProMax = (): JSX.Element => {
 
           {opponents.map((opp, idx) => {
             const position = getPlayerPosition(idx, opponents.length);
+            const oppPlayerIndex = game.players.findIndex(p => p.id === opp.id);
+            const isOppTurn = !opp.folded && game.phase !== 'showdown' && game.currentPlayerIndex === oppPlayerIndex;
             return (
               <div
                 key={opp.id}
@@ -702,8 +704,33 @@ export const IphoneProMax = (): JSX.Element => {
                 style={position}
               >
                 <div className="flex items-center gap-1 mb-1 relative">
-                  <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === opp.id ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}>
-                    <User className="w-6 h-6 text-white" />
+                  <div className="relative">
+                    {isOppTurn && (
+                      <svg className="absolute -inset-1 w-[56px] h-[56px]" style={{ transform: 'rotate(-90deg)' }}>
+                        <circle
+                          cx="28"
+                          cy="28"
+                          r="26"
+                          stroke="rgba(59, 130, 246, 0.3)"
+                          strokeWidth="3"
+                          fill="none"
+                        />
+                        <motion.circle
+                          cx="28"
+                          cy="28"
+                          r="26"
+                          stroke="#3b82f6"
+                          strokeWidth="3"
+                          fill="none"
+                          strokeDasharray={163.4}
+                          animate={{ strokeDashoffset: [0, 163.4] }}
+                          transition={{ duration: 15, ease: "linear", repeat: Infinity }}
+                        />
+                      </svg>
+                    )}
+                    <div className={`w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg ${opp.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === opp.id ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}>
+                      <User className="w-6 h-6 text-white" />
+                    </div>
                   </div>
                   {game.phase === 'showdown' && game.winnerId === opp.id && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-lg z-20">
@@ -793,27 +820,62 @@ export const IphoneProMax = (): JSX.Element => {
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4">
             <div className="flex flex-col items-center mb-3">
               <div className="flex items-center gap-2 mb-2 relative">
-                <motion.div
-                  animate={
-                    !player?.folded && game.phase !== 'showdown' && game.currentPlayerIndex === 0
-                      ? {
-                          boxShadow: [
-                            '0 0 0 0 rgba(59, 130, 246, 0.7)',
-                            '0 0 0 10px rgba(59, 130, 246, 0)',
-                            '0 0 0 0 rgba(59, 130, 246, 0.7)'
-                          ]
-                        }
-                      : {}
-                  }
-                  transition={{ duration: 1.5, repeat: Infinity }}
-                  className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl overflow-hidden ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}
-                >
-                  {currentUser?.avatar ? (
-                    <img src={currentUser.avatar} alt="avatar" className="w-full h-full object-cover" />
-                  ) : (
-                    <User className="w-8 h-8 text-white" />
+                <div className="relative">
+                  {isPlayerTurn && (
+                    <svg className="absolute -inset-1 w-[72px] h-[72px]" style={{ transform: 'rotate(-90deg)' }}>
+                      <circle
+                        cx="36"
+                        cy="36"
+                        r="34"
+                        stroke="rgba(59, 130, 246, 0.3)"
+                        strokeWidth="4"
+                        fill="none"
+                      />
+                      <motion.circle
+                        cx="36"
+                        cy="36"
+                        r="34"
+                        stroke="#3b82f6"
+                        strokeWidth="4"
+                        fill="none"
+                        strokeDasharray={213.6}
+                        initial={{ strokeDashoffset: 0 }}
+                        animate={{ strokeDashoffset: 213.6 * (1 - turnTimer / 15) }}
+                        transition={{ duration: 0.3 }}
+                      />
+                    </svg>
                   )}
-                </motion.div>
+                  <motion.div
+                    animate={
+                      !player?.folded && game.phase !== 'showdown' && game.currentPlayerIndex === 0
+                        ? {
+                            boxShadow: [
+                              '0 0 0 0 rgba(59, 130, 246, 0.7)',
+                              '0 0 0 10px rgba(59, 130, 246, 0)',
+                              '0 0 0 0 rgba(59, 130, 246, 0.7)'
+                            ]
+                          }
+                        : {}
+                    }
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                    className={`w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-xl overflow-hidden ${player?.folded ? 'opacity-50' : ''} ${game.phase === 'showdown' && game.winnerId === '1' ? 'ring-4 ring-yellow-400 shadow-2xl' : ''}`}
+                  >
+                    {currentUser?.avatar ? (
+                      <img src={currentUser.avatar} alt="avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="w-8 h-8 text-white" />
+                    )}
+                  </motion.div>
+                  {isPlayerTurn && (
+                    <motion.div
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-lg"
+                    >
+                      {turnTimer}秒
+                    </motion.div>
+                  )}
+                </div>
                 {game.phase === 'showdown' && game.winnerId === '1' && (
                   <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-yellow-400 text-black text-sm font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-lg z-20">
                     勝者
