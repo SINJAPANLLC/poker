@@ -49,6 +49,7 @@ export const IphoneProMax = (): JSX.Element => {
   const [raiseAmount, setRaiseAmount] = useState(50);
   const [playerCount, setPlayerCount] = useState(2);
   const [showPlayerSelect, setShowPlayerSelect] = useState(true);
+  const [showRaiseSlider, setShowRaiseSlider] = useState(false);
 
   const createGameMutation = useMutation({
     mutationFn: async (count: number) => {
@@ -232,63 +233,91 @@ export const IphoneProMax = (): JSX.Element => {
 
             {!player?.folded && game.phase !== 'showdown' && (
               <div className="space-y-2">
-                <div className="flex gap-1 justify-center">
-                  <Button
-                    data-testid="button-fold"
-                    onClick={() => handleAction('fold')}
-                    disabled={actionMutation.isPending}
-                    variant="destructive"
-                    size="sm"
-                    className="flex-1"
-                  >
-                    フォールド
-                  </Button>
-                  {canCheck && (
+                {!showRaiseSlider ? (
+                  <div className="flex gap-1 justify-center">
                     <Button
-                      data-testid="button-check"
-                      onClick={() => handleAction('check')}
+                      data-testid="button-fold"
+                      onClick={() => handleAction('fold')}
                       disabled={actionMutation.isPending}
-                      variant="secondary"
+                      variant="destructive"
                       size="sm"
                       className="flex-1"
                     >
-                      チェック
+                      フォールド
                     </Button>
-                  )}
-                  {canCall && (
+                    {canCheck && (
+                      <Button
+                        data-testid="button-check"
+                        onClick={() => handleAction('check')}
+                        disabled={actionMutation.isPending}
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
+                      >
+                        チェック
+                      </Button>
+                    )}
+                    {canCall && (
+                      <Button
+                        data-testid="button-call"
+                        onClick={() => handleAction('call')}
+                        disabled={actionMutation.isPending}
+                        size="sm"
+                        className="flex-1"
+                      >
+                        コール
+                      </Button>
+                    )}
                     <Button
-                      data-testid="button-call"
-                      onClick={() => handleAction('call')}
+                      data-testid="button-raise"
+                      onClick={() => setShowRaiseSlider(true)}
                       disabled={actionMutation.isPending}
                       size="sm"
                       className="flex-1"
                     >
-                      コール
+                      レイズ
                     </Button>
-                  )}
-                  <Button
-                    data-testid="button-raise"
-                    onClick={() => handleAction('raise')}
-                    disabled={actionMutation.isPending}
-                    size="sm"
-                    className="flex-1"
-                  >
-                    レイズ
-                  </Button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-white text-xs">額:</span>
-                  <Slider
-                    value={[raiseAmount]}
-                    onValueChange={(value) => setRaiseAmount(value[0])}
-                    min={10}
-                    max={Math.min(player?.chips || 0, 500)}
-                    step={10}
-                    className="flex-1"
-                  />
-                  <span className="text-white text-sm font-bold min-w-12">{raiseAmount}</span>
-                </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-white text-xs">額:</span>
+                      <Slider
+                        value={[raiseAmount]}
+                        onValueChange={(value) => setRaiseAmount(value[0])}
+                        min={10}
+                        max={Math.min(player?.chips || 0, 500)}
+                        step={10}
+                        className="flex-1"
+                      />
+                      <span className="text-white text-sm font-bold min-w-12">{raiseAmount}</span>
+                    </div>
+                    <div className="flex gap-2 justify-center">
+                      <Button
+                        data-testid="button-cancel-raise"
+                        onClick={() => setShowRaiseSlider(false)}
+                        disabled={actionMutation.isPending}
+                        variant="secondary"
+                        size="sm"
+                        className="flex-1"
+                      >
+                        キャンセル
+                      </Button>
+                      <Button
+                        data-testid="button-confirm-raise"
+                        onClick={() => {
+                          handleAction('raise');
+                          setShowRaiseSlider(false);
+                        }}
+                        disabled={actionMutation.isPending}
+                        size="sm"
+                        className="flex-1"
+                      >
+                        レイズ確定
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
