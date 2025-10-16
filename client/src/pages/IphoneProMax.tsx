@@ -233,6 +233,7 @@ export const IphoneProMax = (): JSX.Element => {
   const [gameId, setGameId] = useState<string | null>(null);
   const [raiseAmount, setRaiseAmount] = useState(50);
   const [showRaiseSlider, setShowRaiseSlider] = useState(false);
+  const [showAllIn, setShowAllIn] = useState(false);
 
   const createGameMutation = useMutation({
     mutationFn: async (count: number) => {
@@ -281,6 +282,10 @@ export const IphoneProMax = (): JSX.Element => {
 
   const handleAction = (action: PlayerAction) => {
     if (action === 'raise') {
+      if (raiseAmount === player?.chips) {
+        setShowAllIn(true);
+        setTimeout(() => setShowAllIn(false), 2000);
+      }
       actionMutation.mutate({ action, raiseAmount });
     } else {
       actionMutation.mutate({ action });
@@ -323,6 +328,57 @@ export const IphoneProMax = (): JSX.Element => {
         </div>
       ) : game && (
         <>
+          {showAllIn && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 z-50 pointer-events-none"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-red-600/20 via-yellow-500/20 to-red-600/20 animate-pulse" />
+              <motion.div
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ 
+                  type: "spring", 
+                  stiffness: 200, 
+                  damping: 10 
+                }}
+                className="absolute inset-0 flex items-center justify-center"
+              >
+                <div className="relative">
+                  <motion.div
+                    animate={{ 
+                      scale: [1, 1.2, 1],
+                      rotate: [0, 5, -5, 0]
+                    }}
+                    transition={{ 
+                      repeat: Infinity, 
+                      duration: 0.5 
+                    }}
+                    className="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-red-500 to-yellow-400 drop-shadow-2xl"
+                    style={{
+                      textShadow: '0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.6)'
+                    }}
+                  >
+                    オールイン！
+                  </motion.div>
+                  <motion.div
+                    animate={{ 
+                      opacity: [0.5, 1, 0.5],
+                      scale: [1, 1.5, 1]
+                    }}
+                    transition={{ 
+                      repeat: Infinity, 
+                      duration: 1 
+                    }}
+                    className="absolute inset-0 bg-yellow-400/30 blur-3xl"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+          
           <Button
             data-testid="button-menu"
             variant="ghost"
