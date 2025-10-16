@@ -861,7 +861,7 @@ export const IphoneProMax = (): JSX.Element => {
                       onClick={() => setShowRaiseSlider(true)}
                       disabled={actionMutation.isPending}
                       size="sm"
-                      className="flex-1 bg-gradient-to-r from-yellow-500 to-yellow-700 hover:from-yellow-600 hover:to-yellow-800 text-white"
+                      className="flex-1 bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
                     >
                       レイズ
                     </Button>
@@ -904,7 +904,7 @@ export const IphoneProMax = (): JSX.Element => {
                         }}
                         disabled={actionMutation.isPending}
                         size="sm"
-                        className="flex-1 bg-gradient-to-r from-yellow-500 to-yellow-700 hover:from-yellow-600 hover:to-yellow-800 text-white"
+                        className="flex-1 bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white"
                       >
                         {raiseAmount === player?.chips ? 'オールイン確定' : 'レイズ確定'}
                       </Button>
