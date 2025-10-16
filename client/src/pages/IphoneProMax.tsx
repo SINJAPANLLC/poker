@@ -22,7 +22,7 @@ const suitGradients = {
 
 function CardComponent({ card, large = false }: { card: Card, large?: boolean }) {
   const sizeClasses = large ? "w-14 h-20" : "w-9 h-12";
-  const cornerSize = large ? "text-sm" : "text-[9px]";
+  const cornerSize = large ? "text-base" : "text-[11px]";
   const centerSize = large ? "text-2xl" : "text-base";
   const borderWidth = large ? "border-2" : "border";
   const gradient = suitGradients[card.suit];
