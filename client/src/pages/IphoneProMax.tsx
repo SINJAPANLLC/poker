@@ -4,7 +4,7 @@ import { type GameState, type Card, type PlayerAction } from '@shared/schema';
 import { Button } from '@/components/ui/button';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Slider } from '@/components/ui/slider';
-import { User, Menu, MessageSquare } from 'lucide-react';
+import { User, Menu, MessageSquare, Coins } from 'lucide-react';
 
 const suitSymbols = {
   hearts: '♥',
@@ -243,7 +243,10 @@ export const IphoneProMax = (): JSX.Element => {
                 </div>
                 <div className={`bg-black/70 text-white px-2 py-1 rounded text-center ${opp.folded ? 'opacity-50' : ''}`}>
                   <div className="text-xs font-semibold">{opp.name}</div>
-                  <div className="text-[10px]">チップ: {opp.chips}</div>
+                  <div className="text-[10px] flex items-center justify-center gap-1">
+                    <Coins className="w-3 h-3 text-yellow-400" />
+                    <span>チップ: {opp.chips}</span>
+                  </div>
                 </div>
                 {opp.folded && (
                   <div className="text-red-500 text-xs font-bold mt-1">フォールド</div>
@@ -261,8 +264,9 @@ export const IphoneProMax = (): JSX.Element => {
               </div>
             )}
             
-            <div className="bg-black/70 text-white px-6 py-2 rounded-full text-xl font-bold">
-              ポット: {game.pot}
+            <div className="bg-black/70 text-white px-6 py-2 rounded-full text-xl font-bold flex items-center gap-2">
+              <Coins className="w-5 h-5 text-yellow-400" />
+              <span>ポット: {game.pot}</span>
             </div>
           </div>
 
@@ -283,7 +287,16 @@ export const IphoneProMax = (): JSX.Element => {
               
               <div className="bg-black/70 text-white px-4 py-2 rounded-lg text-center">
                 <div className="text-sm font-semibold">あなた</div>
-                <div className="text-xs">チップ: {player?.chips} | ベット: {player?.currentBet}</div>
+                <div className="text-xs flex items-center justify-center gap-3">
+                  <span className="flex items-center gap-1">
+                    <Coins className="w-3 h-3 text-yellow-400" />
+                    チップ: {player?.chips}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Coins className="w-3 h-3 text-blue-400" />
+                    ベット: {player?.currentBet}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -336,7 +349,10 @@ export const IphoneProMax = (): JSX.Element => {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex flex-col items-center gap-2">
-                        <span className="text-white text-xs">額:</span>
+                        <span className="text-white text-xs flex items-center gap-1">
+                          <Coins className="w-3 h-3 text-yellow-400" />
+                          額:
+                        </span>
                         <span className="text-white text-lg font-bold">
                           {raiseAmount === player?.chips ? 'オールイン' : raiseAmount}
                         </span>
