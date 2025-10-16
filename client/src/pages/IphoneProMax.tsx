@@ -214,7 +214,7 @@ export const IphoneProMax = (): JSX.Element => {
             );
           })}
 
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3">
+          <div className="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3">
             {game.communityCards.length > 0 && (
               <div className="flex gap-2 mb-2">
                 {game.communityCards.map((card, i) => (
