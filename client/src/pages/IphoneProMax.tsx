@@ -91,10 +91,7 @@ function CardBack() {
   );
 }
 
-function PlayerCardComponent({ card }: { card: Card }) {
-  const [isDragging, setIsDragging] = useState(false);
-  const [isRevealed, setIsRevealed] = useState(false);
-  
+function PlayerCardComponent({ card, index, total }: { card: Card, index: number, total: number }) {
   const gradient = suitGradients[card.suit];
   
   const gradientStyle = {
@@ -105,42 +102,32 @@ function PlayerCardComponent({ card }: { card: Card }) {
     filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))'
   };
 
+  // 扇状の回転角度を計算
+  const rotationAngle = total > 1 ? (index - (total - 1) / 2) * 15 : 0;
+  const xOffset = total > 1 ? (index - (total - 1) / 2) * 25 : 0;
+
   return (
     <motion.div
-      drag="y"
-      dragConstraints={{ top: -100, bottom: 0 }}
-      dragElastic={0.2}
-      onDragStart={() => setIsDragging(true)}
-      onDrag={(_, info) => {
-        if (info.offset.y < -30) {
-          setIsRevealed(true);
-        }
-      }}
-      onDragEnd={(_, info) => {
-        setIsDragging(false);
-        if (info.offset.y > -30) {
-          setIsRevealed(false);
-        }
-      }}
+      initial={{ opacity: 0, y: 100, rotate: 0 }}
       animate={{ 
-        y: isRevealed ? -50 : 0,
-        rotateX: isRevealed ? 0 : 15
-      }}
-      initial={{ opacity: 0, y: 100 }}
-      style={{ 
-        perspective: 1000,
-        transformStyle: 'preserve-3d'
+        opacity: 1, 
+        y: 0, 
+        rotate: rotationAngle,
+        x: xOffset
       }}
       transition={{ 
         type: "spring", 
-        stiffness: 300, 
-        damping: 30,
-        opacity: { duration: 0.5 }
+        stiffness: 200, 
+        damping: 20,
+        delay: index * 0.1
       }}
-      whileInView={{ opacity: 1, y: 0 }}
-      className="w-14 h-[76px] relative cursor-grab active:cursor-grabbing"
+      style={{ 
+        transformOrigin: 'bottom center',
+        zIndex: index
+      }}
+      className="absolute w-14 h-[76px]"
     >
-      <div className={`bg-white rounded-lg shadow-xl w-14 h-[76px] border-2 border-gray-300 relative transition-transform duration-300 ${isRevealed ? 'scale-110' : ''}`}>
+      <div className="bg-white rounded-lg shadow-2xl w-14 h-[76px] border-2 border-gray-300 relative">
         <div className="absolute top-0.5 left-0.5 flex flex-col items-center leading-tight">
           <div className="text-base font-bold" style={gradientStyle}>
             {card.rank}
@@ -165,12 +152,6 @@ function PlayerCardComponent({ card }: { card: Card }) {
           </div>
         </div>
       </div>
-      
-      {!isRevealed && !isDragging && (
-        <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-white text-[10px] opacity-70 whitespace-nowrap">
-          ↑ スワイプ
-        </div>
-      )}
     </motion.div>
   );
 }
@@ -414,9 +395,9 @@ export const IphoneProMax = (): JSX.Element => {
                   </div>
                 )}
                 {player && player.hand.length > 0 && (
-                  <div className="flex gap-2">
+                  <div className="relative w-28 h-20">
                     {player.hand.map((card, i) => (
-                      <PlayerCardComponent key={i} card={card} />
+                      <PlayerCardComponent key={i} card={card} index={i} total={player.hand.length} />
                     ))}
                   </div>
                 )}
