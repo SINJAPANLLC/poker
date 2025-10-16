@@ -103,7 +103,7 @@ export class DatabaseStorage implements IStorage {
       currentBet: 0,
       phase: 'betting',
       deck: this.createDeck(),
-      currentPlayerIndex: 0,
+      currentPlayerIndex: (bbIndex + 1) % count, // プリフロップはBBの次から開始（UTG）
       userId,
       smallBlind,
       bigBlind,
@@ -448,6 +448,21 @@ export class DatabaseStorage implements IStorage {
   private advancePhase(game: GameState) {
     game.players.forEach(p => p.currentBet = 0);
     game.currentBet = 0;
+
+    // フロップ以降はSBから開始（SBがフォールドしていれば次のアクティブプレイヤー）
+    const sbIndex = game.players.findIndex(p => p.isSmallBlind);
+    if (sbIndex !== -1) {
+      let nextPlayerIndex = sbIndex;
+      // SBまたは次のアクティブプレイヤーを見つける
+      for (let i = 0; i < game.players.length; i++) {
+        const index = (sbIndex + i) % game.players.length;
+        if (!game.players[index].folded) {
+          nextPlayerIndex = index;
+          break;
+        }
+      }
+      game.currentPlayerIndex = nextPlayerIndex;
+    }
 
     switch (game.phase) {
       case 'betting':
